@@ -110,7 +110,12 @@
             </div>
             <div class="service-card__footer">
               <strong>${service.price}</strong>
-              <button type="button">Reservar</button>
+              <button
+                type="button"
+                data-reservar
+                data-servicio="${service.title}">
+                  Reservar
+              </button>
             </div>
           </div>
         </article>
@@ -128,6 +133,18 @@
 
     searchInput.addEventListener('input', render);
     render();
+    grid.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-reservar]");
+  if (!button) return;
+
+  const destino = new URL(
+    "{% url 'agendar' %}",
+    window.location.origin
+  );
+
+  destino.searchParams.set("servicio", button.dataset.servicio);
+  window.location.href = destino;
+});
   </script>
 </body>
 </html>
