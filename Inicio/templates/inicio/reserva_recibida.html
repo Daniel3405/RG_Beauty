@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Solicitud recibida | RG Beauty</title>
+  <style>
+    :root {
+      --ink: #34252d;
+      --muted: #827983;
+      --pink: #c98098;
+      --border: #eadfe4;
+      --page: #fcf9fa;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      color: var(--ink);
+      background: var(--page);
+      font-family: Arial, sans-serif;
+    }
+
+    .receipt {
+      width: min(900px, 100%);
+      margin: 40px auto;
+      padding: clamp(24px, 5vw, 60px);
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      text-align: center;
+    }
+
+    .receipt-icon {
+      display: grid;
+      place-items: center;
+      width: 86px;
+      height: 86px;
+      margin: 0 auto 24px;
+      color: #34765f;
+      background: #e6f3ed;
+      border-radius: 50%;
+      font-size: 38px;
+    }
+
+    .status {
+      display: inline-block;
+      margin-bottom: 18px;
+      padding: 10px 18px;
+      color: #95621b;
+      background: #fff2d7;
+      border-radius: 30px;
+      font-weight: 700;
+    }
+
+    h1 {
+      margin: 12px 0;
+      font: 48px Georgia, "Times New Roman", serif;
+    }
+
+    .code {
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.6;
+    }
+
+    .details {
+      margin: 32px 0;
+      padding: 22px 28px;
+      border: 1px dashed var(--pink);
+      border-radius: 18px;
+      text-align: left;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .row:last-child { border-bottom: 0; }
+    .row span { color: var(--muted); }
+    .row strong { text-align: right; }
+
+    .notice {
+      padding: 20px;
+      background: #f6f0f3;
+      border-radius: 14px;
+      line-height: 1.6;
+    }
+
+    .actions { margin-top: 26px; }
+
+    .actions a {
+      display: inline-block;
+      padding: 15px 24px;
+      color: #fff;
+      background: var(--ink);
+      border-radius: 12px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 10px; }
+      .receipt { margin: 12px auto; }
+      h1 { font-size: 36px; }
+      .details { padding: 14px; }
+      .row { align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <main class="receipt">
+    <div class="receipt-icon" aria-hidden="true">▤</div>
+
+    <div class="status">{{ reserva.get_estado_display }}</div>
+
+    <h1>Recibimos tu solicitud</h1>
+
+    <p class="code">
+      Tu código es
+      <strong>RGB-{{ reserva.id|stringformat:"04d" }}</strong>.
+      Administración puede revisar tu reserva y el abono.
+    </p>
+
+    <section class="details" aria-label="Detalle de la reserva">
+      <div class="row">
+        <span>Servicio</span>
+        <strong>{{ reserva.servicio }}</strong>
+      </div>
+      <div class="row">
+        <span>Fecha</span>
+        <strong>{{ reserva.fecha|date:"d/m/Y" }}</strong>
+      </div>
+      <div class="row">
+        <span>Horario</span>
+        <strong>{{ reserva.hora|time:"H:i" }}</strong>
+      </div>
+      <div class="row">
+        <span>Estado</span>
+        <strong>{{ reserva.get_estado_display }}</strong>
+      </div>
+      <div class="row">
+        <div class="row">
+  <span>Monto del abono</span>
+  <strong>
+    {% if reserva.monto_abono %}
+      ${{ reserva.monto_abono }}
+    {% else %}
+      Definido por RG Beauty
+    {% endif %}
+  </strong>
+</div>
+    </section>
+
+    <div class="notice">
+      <strong>Confirmación pendiente</strong><br>
+      La administración debe verificar el abono y confirmar que el horario siga disponible.
+    </div>
+
+    <div class="actions">
+      <a href="{% url 'inicio' %}">Volver al inicio</a>
+    </div>
+  </main>
+</body>
+</html>
