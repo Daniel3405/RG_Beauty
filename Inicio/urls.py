@@ -16,4 +16,16 @@ urlpatterns = [
         admin_views.panel_administracion,
         name="panel_administracion",
     ),
+    path(
+        "administracion/agenda/",
+        admin_views.gestion_reservas,
+        name="gestion_reservas",
+    ),
+
+    path (
+        "administracion/agenda/<int:reserva_id>/estado/",
+        admin_views.actualizar_estado_reserva,
+        name="actualizar_estado_reserva",
+    ),
+
 ]

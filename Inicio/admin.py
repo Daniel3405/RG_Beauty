@@ -1,66 +1,61 @@
 
-from django.contrib.auth.decorators import login_required
-from django.http import HttpResponseForbidden
-from django.shortcuts import render
-from django.utils import timezone
+from django.contrib import admin
 
-from .models import Reserva, ConfiguracionPago
+from .models import ConfiguracionPago, PerfilCliente, Reserva
 
 
-@login_required(login_url="iniciar_sesion")
-def panel_administracion(request):
-
-    # Comprobar que el usuario tenga permisos de administrador
-    if not request.user.is_staff:
-        return HttpResponseForbidden(
-            "No tienes permisos para acceder a esta sección."
-        )
-
-    # Consultar todas las reservas
-    reservas = Reserva.objects.all()
-
-    # Obtener la fecha actual
-    hoy = timezone.localdate()
-
-    # Calcular indicadores
-    total_reservas = reservas.count()
-
-    reservas_pendientes = reservas.filter(
-        estado="pendiente"
-    ).count()
-
-    reservas_confirmadas = reservas.filter(
-        estado="confirmada"
-    ).count()
-
-    reservas_rechazadas = reservas.filter(
-        estado="rechazada"
-    ).count()
-
-    reservas_hoy = reservas.filter(
-        fecha=hoy
-    ).count()
-
-    # Obtener las últimas reservas registradas
-    ultimas_reservas = reservas.order_by(
-        "-fecha_creacion"
-    )[:8]
-
-    # Obtener configuración de pagos
-    configuracion_pago = ConfiguracionPago.objects.first()
-
-    contexto = {
-        "total_reservas": total_reservas,
-        "reservas_pendientes": reservas_pendientes,
-        "reservas_confirmadas": reservas_confirmadas,
-        "reservas_rechazadas": reservas_rechazadas,
-        "reservas_hoy": reservas_hoy,
-        "ultimas_reservas": ultimas_reservas,
-        "configuracion_pago": configuracion_pago,
-    }
-
-    return render(
-        request,
-        "administracion/dashboard.html",
-        contexto
+@admin.register(Reserva)
+class ReservaAdmin(admin.ModelAdmin):
+    list_display = (
+        "id",
+        "cliente",
+        "servicio",
+        "fecha",
+        "hora",
+        "estado",
+        "monto_abono",
     )
+
+    list_filter = ("estado", "fecha", "servicio")
+
+    search_fields = ("cliente", "correo", "telefono", "servicio")
+
+    date_hierarchy = "fecha"
+
+    ordering = ("fecha", "hora")
+
+    readonly_fields = ("fecha_creacion",)
+
+    list_per_page = 25
+
+
+@admin.register(ConfiguracionPago)
+class ConfiguracionPagoAdmin(admin.ModelAdmin):
+
+    list_display = ("monto_abono", "forma_pago")
+
+    def has_add_permission(self, request):
+        return not ConfiguracionPago.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(PerfilCliente)
+class PerfilClienteAdmin(admin.ModelAdmin):
+
+    list_display = ("usuario", "telefono")
+
+    search_fields = (
+        "usuario__username",
+        "usuario__email",
+        "usuario__first_name",
+        "telefono",
+    )
+
+    list_select_related = ("usuario",)
+
+
+admin.site.site_header = "RG Beauty | Administración"
+admin.site.site_title = "RG Beauty"
+admin.site.index_title = "Gestión del negocio"
