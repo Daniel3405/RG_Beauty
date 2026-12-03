@@ -1286,3 +1286,158 @@ button {
     }
 
 }
+
+/* =========================================
+   NOTIFICACIONES RG BEAUTY
+========================================= */
+
+.notificaciones-filtros {
+    margin-bottom: 17px;
+}
+
+.notificaciones-search-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.notificaciones-search-form input,
+.notificaciones-search-form select {
+    height: 42px;
+    padding: 0 13px;
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+    background: white;
+    color: var(--admin-text);
+    font-size: 11px;
+}
+
+.notificaciones-search-form input {
+    flex: 1;
+    min-width: 220px;
+}
+
+.notificaciones-search-form select {
+    min-width: 175px;
+}
+
+.notificaciones-listado {
+    margin-bottom: 20px;
+}
+
+.notification-admin-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 17px 0;
+    border-bottom: 1px solid #f0e9ec;
+}
+
+.notification-admin-row:last-child {
+    border-bottom: none;
+}
+
+.notification-admin-icon {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    font-weight: bold;
+}
+
+.notification-admin-icon.pending {
+    background: var(--admin-yellow);
+    color: var(--admin-yellow-text);
+}
+
+.notification-admin-icon.confirmed {
+    background: var(--admin-green);
+    color: var(--admin-green-text);
+}
+
+.notification-admin-icon.rejected {
+    background: var(--admin-pink);
+    color: #a34c65;
+}
+
+.notification-admin-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.notification-admin-info strong {
+    display: block;
+    color: var(--admin-text);
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+.notification-admin-info p {
+    margin: 0 0 7px;
+    color: var(--admin-muted);
+    font-size: 11px;
+}
+
+.notification-admin-info small {
+    display: block;
+    color: var(--admin-muted);
+    font-size: 9px;
+    margin-top: 4px;
+}
+
+.notification-admin-action {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 9px;
+    flex-shrink: 0;
+}
+
+.notification-admin-action a {
+    color: #a85d76;
+    font-size: 10px;
+    font-weight: bold;
+}
+
+.notification-admin-action a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 650px) {
+
+    .notificaciones-search-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .notificaciones-search-form input,
+    .notificaciones-search-form select {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .notificaciones-search-form button {
+        width: 100%;
+    }
+
+    .notification-admin-row {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .notification-admin-info {
+        flex-basis: calc(100% - 60px);
+    }
+
+    .notification-admin-action {
+        width: 100%;
+        margin-left: 56px;
+        align-items: flex-start;
+    }
+
+}
