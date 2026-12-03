@@ -1,0 +1,249 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>RG Beauty | {{ titulo }}</title>
+
+    <link rel="stylesheet"
+          href="{% static 'inicio/css/administracion.css' %}">
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <!-- MENU LATERAL -->
+    <aside class="admin-sidebar">
+
+        <div class="sidebar-logo">
+            <div class="logo-circle">RG</div>
+        </div>
+
+        <div class="sidebar-business">
+            <div class="sidebar-business-icon">RG</div>
+
+            <div>
+                <strong>RG Beauty Spa</strong>
+                <small>Administración</small>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+
+            <a href="{% url 'panel_administracion' %}"
+               class="sidebar-link">
+                <span class="sidebar-icon">▦</span>
+                Resumen
+            </a>
+
+            <a href="{% url 'gestion_reservas' %}"
+               class="sidebar-link">
+                <span class="sidebar-icon">▦</span>
+                Agenda
+            </a>
+
+            <a href="{% url 'gestion_clientes' %}"
+               class="sidebar-link">
+                <span class="sidebar-icon">♧</span>
+                Clientes
+            </a>
+
+            <a href="{% url 'gestion_abonos' %}"
+               class="sidebar-link">
+                <span class="sidebar-icon">▤</span>
+                Abonos
+            </a>
+
+            <a href="{% url 'gestion_notificaciones' %}"
+               class="sidebar-link">
+                <span class="sidebar-icon">♧</span>
+                Notificaciones
+            </a>
+
+            <a href="{% url 'gestion_servicios' %}"
+               class="sidebar-link active">
+                <span class="sidebar-icon">⚙</span>
+                Servicios y horarios
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="sidebar-profile">
+                <div class="profile-circle">RG</div>
+
+                <div>
+                    <strong>{{ user.first_name|default:user.username }}</strong>
+                    <small>Administradora</small>
+                </div>
+            </div>
+
+            <form method="POST" action="{% url 'cerrar_sesion' %}">
+                {% csrf_token %}
+
+                <div class="sidebar-logout">
+                    <span>↪</span>
+                    <button type="submit">Cerrar sesión</button>
+                </div>
+            </form>
+
+        </div>
+
+    </aside>
+
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <section class="admin-main">
+
+        <header class="admin-topbar">
+
+            <div class="topbar-title">
+                <small>Panel administrativo</small>
+                <h1>Servicios y horarios</h1>
+            </div>
+
+            <div class="topbar-actions">
+                <span class="demo-label">RG BEAUTY SPA</span>
+                <div class="admin-avatar">RG</div>
+            </div>
+
+        </header>
+
+
+        <main class="admin-content">
+
+            <section class="admin-welcome">
+
+                <div>
+                    <h2>{{ titulo }}</h2>
+
+                    <p>
+                        Completa la información del servicio
+                        para mantener actualizado el catálogo.
+                    </p>
+                </div>
+
+            </section>
+
+
+            <!-- MENSAJES -->
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="agenda-message">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+
+            <!-- FORMULARIO -->
+            <section class="admin-card servicio-form-card">
+
+                <div class="admin-card-header">
+
+                    <div>
+                        <h3>Información del servicio</h3>
+
+                        <p>
+                            Los campos permiten configurar el catálogo
+                            que verán los clientes.
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <div class="admin-card-body">
+
+                    <form method="POST" class="servicio-form">
+
+                        {% csrf_token %}
+
+                        {% if form.non_field_errors %}
+                            <div class="servicio-form-errors">
+                                {{ form.non_field_errors }}
+                            </div>
+                        {% endif %}
+
+
+                        <div class="servicio-form-grid">
+
+                            {% for field in form %}
+
+                                <div class="servicio-form-field">
+
+                                    {% if field.field.widget.input_type == "checkbox" %}
+
+                                        <label class="servicio-checkbox-label"
+                                               for="{{ field.id_for_label }}">
+
+                                            {{ field }}
+                                            {{ field.label }}
+
+                                        </label>
+
+                                    {% else %}
+
+                                        <label for="{{ field.id_for_label }}">
+                                            {{ field.label }}
+                                        </label>
+
+                                        {{ field }}
+
+                                    {% endif %}
+
+
+                                    {% if field.help_text %}
+                                        <small class="servicio-help-text">
+                                            {{ field.help_text }}
+                                        </small>
+                                    {% endif %}
+
+
+                                    {% for error in field.errors %}
+                                        <span class="servicio-field-error">
+                                            {{ error }}
+                                        </span>
+                                    {% endfor %}
+
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+
+                        <div class="servicio-form-actions">
+
+                            <a href="{% url 'gestion_servicios' %}"
+                               class="servicio-cancel-button">
+                                Cancelar
+                            </a>
+
+                            <button type="submit"
+                                    class="admin-primary-button">
+                                {{ texto_boton }}
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </section>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,555 @@
+
+{% load static %}
+{% widthratio reservas_confirmadas total_reservas 100 as tasa_confirmacion %}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>RG Beauty | Administración</title>
+
+    <link rel="stylesheet" href="{% static 'inicio/css/administracion.css' %}">
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <!-- MENU LATERAL -->
+    <aside class="admin-sidebar">
+
+        <div class="sidebar-logo">
+            <div class="logo-circle">RG</div>
+        </div>
+
+        <div class="sidebar-business">
+            <div class="sidebar-business-icon">RG</div>
+
+            <div>
+                <strong>RG Beauty Spa</strong>
+                <small>Administración</small>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+
+            <a href="{% url 'panel_administracion' %}"
+               class="sidebar-link active">
+                <span class="sidebar-icon">▦</span>
+                Resumen
+            </a>
+
+            <a href="{% url 'gestion_reservas' %}"
+               class="sidebar-link">
+                <span class="sidebar-icon">▦</span>
+                Agenda
+            </a>
+
+            <a href="{% url 'gestion_clientes' %}"
+               class="sidebar-link">
+                <span class="sidebar-icon">♧</span>
+                Clientes
+            </a>
+
+            <a href="{% url 'gestion_abonos' %}"
+               class="sidebar-link">
+                <span class="sidebar-icon">▤</span>
+                Abonos
+            </a>
+
+            <a href="{% url 'gestion_notificaciones' %}" class="sidebar-link">
+                <span class="sidebar-icon">♧</span>
+                Notificaciones
+            </a>
+
+            <a href="{% url 'gestion_servicios' %}"
+                class="sidebar-link">
+            <span class="sidebar-icon">⚙</span>
+            Servicios y horarios
+            </a>
+
+        </nav>
+
+        <!-- PERFIL Y CIERRE DE SESION -->
+        <div class="sidebar-bottom">
+
+            <div class="sidebar-profile">
+                <div class="profile-circle">RG</div>
+
+                <div>
+                    <strong>{{ user.first_name|default:user.username }}</strong>
+                    <small>Administradora</small>
+                </div>
+            </div>
+
+            <form method="POST" action="{% url 'cerrar_sesion' %}">
+                {% csrf_token %}
+
+                <div class="sidebar-logout">
+                    <span>↪</span>
+
+                    <button type="submit">
+                        Cerrar sesión
+                    </button>
+                </div>
+            </form>
+
+        </div>
+
+    </aside>
+
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <section class="admin-main">
+
+        <!-- ENCABEZADO -->
+        <header class="admin-topbar">
+
+            <div class="topbar-title">
+                <small>Panel administrativo</small>
+                <h1>Resumen</h1>
+            </div>
+
+            <div class="topbar-actions">
+
+                <span class="demo-label">
+                    RG BEAUTY SPA
+                </span>
+
+                <div class="admin-avatar">RG</div>
+
+            </div>
+
+        </header>
+
+
+        <main class="admin-content">
+
+            <!-- BIENVENIDA -->
+            <section class="admin-welcome">
+
+                <div>
+                    <h2>Buenos días</h2>
+
+                    <p>
+                        Resumen de actividad de RG Beauty.
+                    </p>
+                </div>
+
+                <a href="{% url 'gestion_reservas' %}"
+                   class="admin-primary-button">
+
+                    ▦ Ver agenda completa
+
+                </a>
+
+            </section>
+
+
+            <!-- INDICADORES -->
+            <section class="admin-stats" id="indicadores">
+
+                <article class="admin-stat-card">
+
+                    <div class="stat-icon gray">▦</div>
+
+                    <div class="stat-info">
+                        <small>Citas de hoy</small>
+
+                        <strong>{{ reservas_hoy }}</strong>
+
+                        <span>Reservas registradas para hoy</span>
+                    </div>
+
+                </article>
+
+
+                <article class="admin-stat-card">
+
+                    <div class="stat-icon yellow">◷</div>
+
+                    <div class="stat-info">
+                        <small>Por confirmar</small>
+
+                        <strong>{{ reservas_pendientes }}</strong>
+
+                        <span>Requieren revisión</span>
+                    </div>
+
+                </article>
+
+
+                <article class="admin-stat-card">
+
+                    <div class="stat-icon pink">▤</div>
+
+                    <div class="stat-info">
+                        <small>Abonos pendientes</small>
+
+                        <strong>{{ reservas_pendientes }}</strong>
+
+                        <span>Pendientes de abono</span>
+                    </div>
+
+                </article>
+
+
+                <article class="admin-stat-card">
+
+                    <div class="stat-icon green">▥</div>
+
+                    <div class="stat-info">
+                        <small>Tasa de confirmación</small>
+
+                        <strong>{{ tasa_confirmacion }}%</strong>
+
+                        <span>Confirmadas sobre el total</span>
+                    </div>
+
+                </article>
+
+
+                <article class="admin-stat-card">
+
+                    <div class="stat-icon gray">◷</div>
+
+                    <div class="stat-info">
+                        <small>Ocupación real</small>
+
+                        <strong>N/D</strong>
+
+                        <span>Requiere horarios configurados</span>
+                    </div>
+
+                </article>
+
+            </section>
+
+
+            <!-- DISTRIBUCION PRINCIPAL -->
+            <section class="admin-dashboard-grid">
+
+                <!-- COLUMNA IZQUIERDA -->
+                <div class="admin-dashboard-column">
+
+                    <!-- RESERVAS -->
+                    <article class="admin-card">
+
+                        <div class="admin-card-header">
+
+                            <div>
+                                <h3>Últimas reservas</h3>
+
+                                <p>
+                                    {{ ultimas_reservas|length }}
+                                    reservas visibles
+                                </p>
+                            </div>
+
+                            <a href="{% url 'gestion_reservas' %}">
+                                Ver agenda →
+                            </a>
+
+                        </div>
+
+
+                        <div class="admin-card-body">
+
+                            {% for reserva in ultimas_reservas %}
+
+                                <div class="appointment-row">
+
+                                    <div class="appointment-time">
+                                        {{ reserva.hora|time:"H:i" }}
+                                    </div>
+
+                                    <div class="appointment-indicator"></div>
+
+                                    <div class="appointment-details">
+
+                                        <strong>
+                                            {{ reserva.cliente }}
+                                        </strong>
+
+                                        <small>
+                                            {{ reserva.servicio }}
+                                            ·
+                                            {{ reserva.fecha|date:"d/m/Y" }}
+                                        </small>
+
+                                    </div>
+
+                                    {% if reserva.estado == "confirmada" %}
+
+                                        <span class="status-badge status-confirmed">
+                                            ● Confirmada
+                                        </span>
+
+                                    {% elif reserva.estado == "pendiente" %}
+
+                                        <span class="status-badge status-pending">
+                                            ● Pendiente
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="status-badge status-rejected">
+                                            ● Rechazada
+                                        </span>
+
+                                    {% endif %}
+
+                                </div>
+
+                            {% empty %}
+
+                                <p>No hay reservas registradas.</p>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- RESUMEN DE ESTADOS -->
+                    <article class="admin-card" id="resumen-estados">
+
+                        <div class="admin-card-header">
+
+                            <div>
+                                <h3>Estado de las reservas</h3>
+                                <p>Distribución actual de las citas</p>
+                            </div>
+
+                        </div>
+
+                        <div class="admin-card-body">
+
+                            <div class="priority-row">
+
+                                <div class="priority-icon" style="background:#e5f2ed">
+                                    ✓
+                                </div>
+
+                                <div class="priority-info">
+                                    <strong>Reservas confirmadas</strong>
+                                    <small>Citas aceptadas</small>
+                                </div>
+
+                                <strong>{{ reservas_confirmadas }}</strong>
+
+                            </div>
+
+
+                            <div class="priority-row">
+
+                                <div class="priority-icon" style="background:#fff3d8">
+                                    ◷
+                                </div>
+
+                                <div class="priority-info">
+                                    <strong>Reservas pendientes</strong>
+                                    <small>Pendientes de abono</small>
+                                </div>
+
+                                <strong>{{ reservas_pendientes }}</strong>
+
+                            </div>
+
+
+                            <div class="priority-row">
+
+                                <div class="priority-icon" style="background:#f6e6eb">
+                                    ×
+                                </div>
+
+                                <div class="priority-info">
+                                    <strong>Reservas rechazadas</strong>
+                                    <small>Citas no aceptadas</small>
+                                </div>
+
+                                <strong>{{ reservas_rechazadas }}</strong>
+
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+
+                <!-- COLUMNA DERECHA -->
+                <div class="admin-dashboard-column">
+
+                    <!-- ACCIONES PRIORITARIAS -->
+                    <article class="admin-card" id="acciones-prioritarias">
+
+                        <div class="admin-card-header">
+
+                            <div>
+                                <h3>Acciones prioritarias</h3>
+
+                                <p>
+                                    Elementos que requieren atención
+                                </p>
+                            </div>
+
+                        </div>
+
+                        <div class="admin-card-body">
+
+                            {% if reservas_pendientes > 0 %}
+
+                                <div class="priority-row">
+
+                                    <div class="priority-icon" style="background:#f6e6eb">
+                                        ▤
+                                    </div>
+
+                                    <div class="priority-info">
+                                        <strong>
+                                            {{ reservas_pendientes }}
+                                            abonos por revisar
+                                        </strong>
+
+                                        <small>
+                                            Reservas pendientes de abono
+                                        </small>
+                                    </div>
+
+                                    <a href=" '{% url 'gestion_reservas' %}">
+                                        →
+                                    </a>
+
+                                </div>
+
+                            {% endif %}
+
+
+                            {% if not configuracion_pago %}
+
+                                <div class="priority-row">
+
+                                    <div class="priority-icon" style="background:#fff3d8">
+                                        !
+                                    </div>
+
+                                    <div class="priority-info">
+                                        <strong>Configurar abonos</strong>
+
+                                        <small>
+                                            No existe una configuración de pago
+                                        </small>
+                                    </div>
+
+                                    <a href="{% url 'admin:Inicio_configuracionpago_changelist' %}">
+                                        →
+                                    </a>
+
+                                </div>
+
+                            {% else %}
+
+                                <div class="priority-row">
+
+                                    <div class="priority-icon" style="background:#e5f2ed">
+                                        ✓
+                                    </div>
+
+                                    <div class="priority-info">
+                                        <strong>Configuración de pagos</strong>
+
+                                        <small>
+                                            Monto: ${{ configuracion_pago.monto_abono }}
+                                        </small>
+                                    </div>
+
+                                    <a href="{% url 'admin:Inicio_configuracionpago_changelist' %}">
+                                        →
+                                    </a>
+
+                                </div>
+
+                            {% endif %}
+
+
+                            {% if reservas_pendientes == 0 and configuracion_pago %}
+
+                                <p>
+                                    No hay acciones prioritarias pendientes.
+                                </p>
+
+                            {% endif %}
+
+                        </div>
+
+                    </article>
+
+
+                    <!-- CONFIGURACION DE PAGOS -->
+                    <article class="admin-card">
+
+                        <div class="admin-card-header">
+
+                            <div>
+                                <h3>Configuración de abonos</h3>
+                                <p>Información de pagos del negocio</p>
+                            </div>
+
+                            <a href="{% url 'gestion_abonos' %}">
+                                Gestionar →
+                            </a>
+
+                        </div>
+
+                        <div class="admin-card-body">
+
+                            {% if configuracion_pago %}
+
+                                <p>
+                                    <strong>Monto:</strong>
+                                    ${{ configuracion_pago.monto_abono }}
+                                </p>
+
+                                <br>
+
+                                <p>
+                                    <strong>Forma de pago:</strong>
+                                    {{ configuracion_pago.forma_pago|default:"No configurada" }}
+                                </p>
+
+                                <br>
+
+                                <p>
+                                    <strong>Instrucciones:</strong>
+                                    {{ configuracion_pago.instrucciones|default:"Sin instrucciones" }}
+                                </p>
+
+                            {% else %}
+
+                                <p>
+                                    Todavía no existe una configuración de pagos.
+                                </p>
+
+                            {% endif %}
+
+                        </div>
+
+                    </article>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </section>
+
+</div>
+
+</body>
+</html>
