@@ -249,6 +249,11 @@
       border-radius: 10px;
       font: inherit;
     }
+    .booking input.field-input[readonly] {
+      color: var(--muted);
+      background: #fcf9fa;
+      cursor: default;
+    }
     .info-field {
       display: flex;
       justify-content: space-between;
@@ -446,17 +451,17 @@
         <div class="field-grid">
           <div>
             <label class="field" for="cliente">Nombre completo *</label>
-            <input class="field-input" id="cliente" name="cliente" type="text" maxlength="120" autocomplete="name" required>
+            <input class="field-input" id="cliente" name="cliente" type="text" maxlength="120" autocomplete="name" value="{{ cliente }}" {% if usuario_autenticado %}readonly{% endif %} required>
           </div>
 
           <div>
             <label class="field" for="correo">Correo electrónico *</label>
-            <input class="field-input" id="correo" name="correo" type="email" autocomplete="email" required>
+            <input class="field-input" id="correo" name="correo" type="email" autocomplete="email" value="{{ correo }}" {% if usuario_autenticado %}readonly{% endif %} required>
           </div>
 
           <div>
             <label class="field" for="telefono">Teléfono *</label>
-            <input class="field-input" id="telefono" name="telefono" type="tel" maxlength="30" autocomplete="tel" required>
+            <input class="field-input" id="telefono" name="telefono" type="tel" maxlength="30" autocomplete="tel" value="{{ telefono }}" {% if telefono_de_cuenta %}readonly{% endif %} required>
           </div>
 
           <div>
