@@ -46,6 +46,21 @@
     .booking-header { text-align: center; }
     .booking-intro { color: var(--muted); }
     .booking-error { padding: 12px 16px; color: #8e3045; background: #fff0f2; border-radius: 10px; }
+    .booking-back {
+      display: inline-flex;
+      align-items: center;
+      min-height: 38px;
+      margin-bottom: 12px;
+      padding: 0 14px;
+      color: var(--ink);
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .booking-back:hover { background: #fff8fa; border-color: var(--pink); }
 
     .booking-progress { margin: 34px 0 44px; }
     .booking-progress ol {
@@ -298,6 +313,7 @@
 
 <body>
   <main class="booking">
+    <a class="booking-back" href="{% url 'inicio' %}">Volver Atras</a>
     <header class="booking-header">
       <p class="eyebrow">RESERVA LOCAL DE DEMOSTRACIÓN</p>
       <h1>Agenda tu momento RG</h1>
