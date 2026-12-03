@@ -1,5 +1,5 @@
 from django.urls import path
-from .  import views 
+from . import views, admin_views
 
 urlpatterns = [
     path("", views.inicio, name="inicio"),
@@ -10,4 +10,10 @@ urlpatterns = [
     path("registrarse/", views.registrarse, name="registrarse"),
     path("cerrar-sesion/", views.cerrar_sesion, name="cerrar_sesion"),
     path("agendar/", views.agendar, name="agendar"),
+
+    path(
+        "administracion/",
+        admin_views.panel_administracion,
+        name="panel_administracion",
+    ),
 ]

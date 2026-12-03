@@ -1,0 +1,273 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Administración | RG Beauty</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f8f5f6;
+            color: #333;
+        }
+
+        header {
+            background: #743c55;
+            color: white;
+            padding: 22px 35px;
+        }
+
+        header h1 {
+            font-size: 25px;
+        }
+
+        header p {
+            margin-top: 6px;
+            font-size: 14px;
+        }
+
+        .contenedor {
+            max-width: 1200px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .bienvenida {
+            margin-bottom: 25px;
+        }
+
+        .bienvenida h2 {
+            font-size: 25px;
+            margin-bottom: 8px;
+        }
+
+        .tarjetas {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .tarjeta {
+            background: white;
+            padding: 23px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px #0000000d;
+            border-left: 4px solid #a65c7c;
+        }
+
+        .tarjeta h3 {
+            font-size: 14px;
+            color: #777;
+            margin-bottom: 15px;
+        }
+
+        .tarjeta p {
+            font-size: 29px;
+            font-weight: bold;
+            color: #743c55;
+        }
+
+        .seccion {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px #0000000d;
+            margin-bottom: 25px;
+        }
+
+        .seccion h2 {
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+
+        .tabla-contenedor {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+            font-size: 14px;
+        }
+
+        th {
+            color: #743c55;
+            background: #faf5f7;
+        }
+
+        .estado {
+            font-weight: bold;
+            color: #743c55;
+        }
+
+        .configuracion {
+            background: #faf5f7;
+            padding: 17px;
+            border-radius: 8px;
+        }
+
+        .configuracion p {
+            margin: 8px 0;
+        }
+
+        .cerrar-sesion {
+            display: inline-block;
+            margin-top: 20px;
+            color: white;
+            text-decoration: none;
+        }
+
+        @media (max-width: 800px) {
+            .tarjetas {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .tarjetas {
+                grid-template-columns: 1fr;
+            }
+
+            header {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>RG Beauty</h1>
+    <p>Panel de administración</p>
+    <form method="POST" action="{% url 'cerrar_sesion' %}">
+        {% csrf_token %}
+        <button type="submit" class="cerrar-sesion">
+            Cerrar sesión
+        </button>
+    </form>
+</header>
+
+<main class="contenedor">
+
+    <section class="bienvenida">
+        <h2>Bienvenido al panel administrativo</h2>
+        <p>Desde aquí puedes revisar la actividad de RG Beauty.</p>
+    </section>
+
+    <section class="tarjetas">
+
+        <article class="tarjeta">
+            <h3>Reservas totales</h3>
+            <p>{{ total_reservas }}</p>
+        </article>
+
+        <article class="tarjeta">
+            <h3>Reservas pendientes</h3>
+            <p>{{ reservas_pendientes }}</p>
+        </article>
+
+        <article class="tarjeta">
+            <h3>Reservas confirmadas</h3>
+            <p>{{ reservas_confirmadas }}</p>
+        </article>
+
+        <article class="tarjeta">
+            <h3>Reservas rechazadas</h3>
+            <p>{{ reservas_rechazadas }}</p>
+        </article>
+
+    </section>
+
+    <section class="seccion">
+        <h2>Actividad del día</h2>
+        <p>Reservas registradas para hoy:
+            <strong>{{ reservas_hoy }}</strong>
+        </p>
+    </section>
+
+    <section class="seccion">
+        <h2>Últimas reservas</h2>
+
+        <div class="tabla-contenedor">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Cliente</th>
+                        <th>Servicio</th>
+                        <th>Fecha</th>
+                        <th>Hora</th>
+                        <th>Estado</th>
+                        <th>Abono</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for reserva in ultimas_reservas %}
+                    <tr>
+                        <td>{{ reserva.cliente }}</td>
+                        <td>{{ reserva.servicio }}</td>
+                        <td>{{ reserva.fecha|date:"d/m/Y" }}</td>
+                        <td>{{ reserva.hora|time:"H:i" }}</td>
+                        <td class="estado">
+                            {{ reserva.get_estado_display }}
+                        </td>
+                        <td>${{ reserva.monto_abono }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6">
+                            Todavía no existen reservas registradas.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="seccion">
+        <h2>Configuración de pagos</h2>
+
+        <div class="configuracion">
+            {% if configuracion_pago %}
+                <p>
+                    <strong>Monto del abono:</strong>
+                    ${{ configuracion_pago.monto_abono }}
+                </p>
+
+                <p>
+                    <strong>Forma de pago:</strong>
+                    {{ configuracion_pago.forma_pago|default:"No configurada" }}
+                </p>
+
+                <p>
+                    <strong>Instrucciones:</strong>
+                    {{ configuracion_pago.instrucciones|default:"Sin instrucciones" }}
+                </p>
+            {% else %}
+                <p>No existe una configuración de pago registrada.</p>
+            {% endif %}
+        </div>
+    </section>
+
+</main>
+
+</body>
+</html>

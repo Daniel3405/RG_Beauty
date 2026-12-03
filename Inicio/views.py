@@ -7,7 +7,7 @@ from django.shortcuts import redirect, render
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
-
+from django.contrib.auth.models import User
 from .forms import InicioSesionForm, RegistroClienteForm
 from .models import ConfiguracionPago, Reserva
 
@@ -41,31 +41,63 @@ def MiCuenta(request):
     )
 
 
+
 def iniciar_sesion(request):
     if request.user.is_authenticated:
+        if request.user.is_staff:
+            return redirect("panel_administracion")
         return redirect("mi_cuenta")
 
     form = InicioSesionForm(request.POST or None)
+
     if request.method == "POST" and form.is_valid():
-        usuario = authenticate(
-            request,
-            username=form.cleaned_data["correo"].strip().lower(),
-            password=form.cleaned_data["password"],
-        )
+        correo = form.cleaned_data["correo"].strip().lower()
+        password = form.cleaned_data["password"]
+
+        usuario = None
+
+        # Buscar cuentas utilizando el correo electrónico
+        cuentas = User.objects.filter(email__iexact=correo)
+
+        # Comprobar la contraseña de cada cuenta encontrada
+        for cuenta in cuentas:
+            usuario = authenticate(
+                request,
+                username=cuenta.username,
+                password=password,
+            )
+
+            if usuario is not None:
+                break
+
         if usuario is None:
-            form.add_error(None, "El correo o la contraseña no son correctos.")
+            form.add_error(
+                None,
+                "El correo o la contraseña no son correctos."
+            )
         else:
             login(request, usuario)
+
             destino = request.POST.get("next", "")
+
             if url_has_allowed_host_and_scheme(
                 destino,
                 allowed_hosts={request.get_host()},
                 require_https=request.is_secure(),
             ):
                 return redirect(destino)
+
+            if usuario.is_staff:
+                return redirect("panel_administracion")
+
             return redirect("mi_cuenta")
 
-    return render(request, "inicio/iniciar_sesion.html", {"form": form})
+    return render(
+        request,
+        "inicio/iniciar_sesion.html",
+        {"form": form},
+    )
+
 
 
 def registrarse(request):
