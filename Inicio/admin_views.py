@@ -7,7 +7,14 @@ from django.utils import timezone
 from django.utils.dateparse import parse_date
 from django.views.decorators.http import require_POST
 from datetime import timedelta
-from .models import Reserva, ConfiguracionPago, PerfilCliente
+from .models import (
+    Reserva,
+    ConfiguracionPago,
+    PerfilCliente,
+    Servicio,
+    HorarioAtencion,
+)
+from .admin_forms import ServicioForm, HorarioAtencionForm
 from django.db.models import Count, IntegerField, OuterRef, Subquery, Value
 from django.db.models.functions import Coalesce
 
@@ -491,3 +498,320 @@ def gestion_notificaciones(request):
         "administracion/notificaciones.html",
         contexto
     )
+
+# ==========================================
+# GESTIÓN DE SERVICIOS
+# ==========================================
+
+@login_required(login_url="iniciar_sesion")
+def gestion_servicios(request):
+
+    if not request.user.is_staff:
+        return HttpResponseForbidden(
+            "No tienes permisos para acceder a esta sección."
+        )
+
+    servicios = Servicio.objects.all()
+
+    busqueda = request.GET.get("q", "").strip()
+    estado = request.GET.get("estado", "").strip()
+
+    if busqueda:
+        servicios = servicios.filter(
+            Q(nombre__icontains=busqueda)
+        )
+
+    if estado == "activo":
+        servicios = servicios.filter(activo=True)
+
+    elif estado == "inactivo":
+        servicios = servicios.filter(activo=False)
+
+    elif estado != "":
+        estado = ""
+
+    servicios = servicios.order_by("orden", "nombre")
+
+    contexto = {
+        "servicios": servicios,
+        "busqueda": busqueda,
+        "estado_seleccionado": estado,
+        "total_servicios": Servicio.objects.count(),
+        "servicios_activos": Servicio.objects.filter(
+            activo=True
+        ).count(),
+        "servicios_inactivos": Servicio.objects.filter(
+            activo=False
+        ).count(),
+    }
+
+    return render(
+        request,
+        "administracion/servicios.html",
+        contexto,
+    )
+
+
+@login_required(login_url="iniciar_sesion")
+def crear_servicio(request):
+
+    if not request.user.is_staff:
+        return HttpResponseForbidden(
+            "No tienes permisos para realizar esta acción."
+        )
+
+    form = ServicioForm(request.POST or None)
+
+    if request.method == "POST" and form.is_valid():
+
+        servicio = form.save()
+
+        messages.success(
+            request,
+            f"El servicio '{servicio.nombre}' se creó correctamente."
+        )
+
+        return redirect("gestion_servicios")
+
+    return render(
+        request,
+        "administracion/servicio_form.html",
+        {
+            "form": form,
+            "titulo": "Agregar servicio",
+            "texto_boton": "Guardar servicio",
+        },
+    )
+
+
+@login_required(login_url="iniciar_sesion")
+def editar_servicio(request, servicio_id):
+
+    if not request.user.is_staff:
+        return HttpResponseForbidden(
+            "No tienes permisos para realizar esta acción."
+        )
+
+    servicio = get_object_or_404(
+        Servicio,
+        id=servicio_id,
+    )
+
+    form = ServicioForm(
+        request.POST or None,
+        instance=servicio,
+    )
+
+    if request.method == "POST" and form.is_valid():
+
+        servicio = form.save()
+
+        messages.success(
+            request,
+            f"El servicio '{servicio.nombre}' se actualizó correctamente."
+        )
+
+        return redirect("gestion_servicios")
+
+    return render(
+        request,
+        "administracion/servicio_form.html",
+        {
+            "form": form,
+            "servicio": servicio,
+            "titulo": "Editar servicio",
+            "texto_boton": "Guardar cambios",
+        },
+    )
+
+
+@login_required(login_url="iniciar_sesion")
+@require_POST
+def cambiar_estado_servicio(request, servicio_id):
+
+    if not request.user.is_staff:
+        return HttpResponseForbidden(
+            "No tienes permisos para realizar esta acción."
+        )
+
+    servicio = get_object_or_404(
+        Servicio,
+        id=servicio_id,
+    )
+
+    servicio.activo = not servicio.activo
+
+    servicio.save(update_fields=["activo"])
+
+    if servicio.activo:
+        messages.success(
+            request,
+            f"El servicio '{servicio.nombre}' está activo."
+        )
+    else:
+        messages.success(
+            request,
+            f"El servicio '{servicio.nombre}' fue desactivado."
+        )
+
+    return redirect("gestion_servicios")
+
+
+# ==========================================
+# GESTIÓN DE HORARIOS DE ATENCIÓN
+# ==========================================
+
+@login_required(login_url="iniciar_sesion")
+def gestion_horarios(request):
+
+    if not request.user.is_staff:
+        return HttpResponseForbidden(
+            "No tienes permisos para acceder a esta sección."
+        )
+
+    horarios = HorarioAtencion.objects.all().order_by(
+        "dia_semana",
+        "hora_apertura",
+    )
+
+    dia = request.GET.get("dia", "").strip()
+
+    if dia:
+        try:
+            dia_numero = int(dia)
+
+            if dia_numero not in dict(HorarioAtencion.DIAS_SEMANA):
+                dia = ""
+            else:
+                horarios = horarios.filter(
+                    dia_semana=dia_numero
+                )
+
+        except ValueError:
+            dia = ""
+
+    contexto = {
+        "horarios": horarios,
+        "dias_semana": HorarioAtencion.DIAS_SEMANA,
+        "dia_seleccionado": dia,
+        "total_horarios": HorarioAtencion.objects.count(),
+        "horarios_activos": HorarioAtencion.objects.filter(
+            activo=True
+        ).count(),
+        "horarios_inactivos": HorarioAtencion.objects.filter(
+            activo=False
+        ).count(),
+    }
+
+    return render(
+        request,
+        "administracion/horarios.html",
+        contexto,
+    )
+
+
+@login_required(login_url="iniciar_sesion")
+def crear_horario(request):
+
+    if not request.user.is_staff:
+        return HttpResponseForbidden(
+            "No tienes permisos para realizar esta acción."
+        )
+
+    form = HorarioAtencionForm(request.POST or None)
+
+    if request.method == "POST" and form.is_valid():
+
+        horario = form.save()
+
+        messages.success(
+            request,
+            f"Se creó el horario de {horario.get_dia_semana_display()}."
+        )
+
+        return redirect("gestion_horarios")
+
+    return render(
+        request,
+        "administracion/horario_form.html",
+        {
+            "form": form,
+            "titulo": "Agregar horario",
+            "texto_boton": "Guardar horario",
+        },
+    )
+
+
+@login_required(login_url="iniciar_sesion")
+def editar_horario(request, horario_id):
+
+    if not request.user.is_staff:
+        return HttpResponseForbidden(
+            "No tienes permisos para realizar esta acción."
+        )
+
+    horario = get_object_or_404(
+        HorarioAtencion,
+        id=horario_id,
+    )
+
+    form = HorarioAtencionForm(
+        request.POST or None,
+        instance=horario,
+    )
+
+    if request.method == "POST" and form.is_valid():
+
+        horario = form.save()
+
+        messages.success(
+            request,
+            "El horario se actualizó correctamente."
+        )
+
+        return redirect("gestion_horarios")
+
+    return render(
+        request,
+        "administracion/horario_form.html",
+        {
+            "form": form,
+            "horario": horario,
+            "titulo": "Editar horario",
+            "texto_boton": "Guardar cambios",
+        },
+    )
+
+# ==========================================
+# ACTIVAR Y DESACTIVAR HORARIOS
+# ==========================================
+
+@login_required(login_url="iniciar_sesion")
+@require_POST
+def cambiar_estado_horario(request, horario_id):
+
+    if not request.user.is_staff:
+        return HttpResponseForbidden(
+            "No tienes permisos para realizar esta acción."
+        )
+
+    horario = get_object_or_404(
+        HorarioAtencion,
+        id=horario_id,
+    )
+
+    horario.activo = not horario.activo
+    horario.save(update_fields=["activo"])
+
+    if horario.activo:
+        messages.success(
+            request,
+            "El bloque horario fue activado correctamente."
+        )
+    else:
+        messages.success(
+            request,
+            "El bloque horario fue desactivado correctamente."
+        )
+
+    return redirect("gestion_horarios")

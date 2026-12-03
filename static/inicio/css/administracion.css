@@ -1441,3 +1441,347 @@ button {
     }
 
 }
+
+/* ==========================================
+   GESTIÓN DE SERVICIOS
+========================================== */
+
+.servicios-search-form {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) 190px auto auto;
+    gap: 12px;
+    align-items: center;
+}
+
+.servicios-search-form input,
+.servicios-search-form select {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 13px;
+    border: 1px solid #eadde2;
+    border-radius: 9px;
+    background: #fff;
+    font: inherit;
+    color: #30232a;
+}
+
+.servicios-search-form input:focus,
+.servicios-search-form select:focus {
+    outline: none;
+    border-color: #c98195;
+    box-shadow: 0 0 0 3px rgba(201, 129, 149, .12);
+}
+
+.servicio-info-cell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 190px;
+}
+
+.servicio-info-cell strong,
+.servicio-info-cell small {
+    display: block;
+}
+
+.servicio-info-cell small {
+    margin-top: 5px;
+    color: #827983;
+    font-size: 12px;
+}
+
+.servicio-thumbnail {
+    width: 52px;
+    height: 52px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid #eadde2;
+}
+
+.servicio-thumbnail-placeholder {
+    width: 52px;
+    height: 52px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    color: #fff;
+    background: #523943;
+    font-weight: 700;
+}
+
+.servicio-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.servicio-edit-button,
+.servicio-toggle-button,
+.servicio-cancel-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 35px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.servicio-edit-button {
+    color: #754557;
+    background: #f8edf1;
+    border: 1px solid #ead5de;
+}
+
+.servicio-toggle-button {
+    color: #6d3949;
+    background: #fff;
+    border: 1px solid #ead5de;
+}
+
+.servicio-edit-button:hover,
+.servicio-toggle-button:hover {
+    background: #f3e3e9;
+}
+
+.servicio-actions form {
+    margin: 0;
+}
+
+
+/* ==========================================
+   FORMULARIO DE SERVICIOS
+========================================== */
+
+.servicio-form {
+    width: 100%;
+}
+
+.servicio-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.servicio-form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.servicio-form-field > label {
+    color: #30232a;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.servicio-form-field input:not([type="checkbox"]),
+.servicio-form-field select,
+.servicio-form-field textarea {
+    width: 100%;
+    min-height: 45px;
+    padding: 11px 13px;
+    color: #30232a;
+    background: #fff;
+    border: 1px solid #eadde2;
+    border-radius: 9px;
+    font: inherit;
+    box-sizing: border-box;
+}
+
+.servicio-form-field input:focus,
+.servicio-form-field select:focus,
+.servicio-form-field textarea:focus {
+    outline: none;
+    border-color: #c98195;
+    box-shadow: 0 0 0 3px rgba(201, 129, 149, .12);
+}
+
+.servicio-checkbox-label {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    min-height: 45px;
+    cursor: pointer;
+}
+
+.servicio-checkbox-label input {
+    width: 18px;
+    height: 18px;
+    accent-color: #c98195;
+}
+
+.servicio-help-text {
+    color: #827983;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.servicio-field-error {
+    color: #a33;
+    font-size: 12px;
+}
+
+.servicio-form-errors {
+    margin-bottom: 20px;
+    padding: 12px 15px;
+    color: #8e3045;
+    background: #fff0f2;
+    border-radius: 9px;
+}
+
+.servicio-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    margin-top: 28px;
+    padding-top: 22px;
+    border-top: 1px solid #eadde2;
+}
+
+.servicio-cancel-button {
+    color: #523943;
+    background: #fff;
+    border: 1px solid #eadde2;
+}
+
+.servicio-cancel-button:hover {
+    background: #f8f5f6;
+}
+
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 900px) {
+    .servicios-search-form {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .servicio-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .servicios-search-form {
+        grid-template-columns: 1fr;
+    }
+
+    .servicio-form-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .servicio-form-actions a,
+    .servicio-form-actions button {
+        width: 100%;
+        text-align: center;
+    }
+}
+
+
+/* ==========================================
+   NAVEGACIÓN INTERNA DE SERVICIOS Y HORARIOS
+========================================== */
+
+.horarios-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid #eadde2;
+    padding-bottom: 12px;
+}
+
+.horarios-tabs a {
+    padding: 10px 17px;
+    color: #827983;
+    text-decoration: none;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.horarios-tabs a:hover {
+    background: #f8edf1;
+    color: #754557;
+}
+
+.horarios-tabs a.active {
+    color: #fff;
+    background: #523943;
+}
+
+
+/* ==========================================
+   FILTROS DE HORARIOS
+========================================== */
+
+.horarios-filter-form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.horarios-filter-form select {
+    width: min(100%, 320px);
+    min-height: 44px;
+    padding: 10px 13px;
+    color: #30232a;
+    background: #fff;
+    border: 1px solid #eadde2;
+    border-radius: 9px;
+    font: inherit;
+}
+
+.horarios-filter-form select:focus {
+    outline: none;
+    border-color: #c98195;
+    box-shadow: 0 0 0 3px rgba(201, 129, 149, .12);
+}
+
+
+/* ==========================================
+   TABLA DE HORARIOS
+========================================== */
+
+.horarios-tabla .admin-table td {
+    vertical-align: middle;
+}
+
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 640px) {
+
+    .horarios-tabs {
+        overflow-x: auto;
+    }
+
+    .horarios-tabs a {
+        white-space: nowrap;
+    }
+
+    .horarios-filter-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .horarios-filter-form select,
+    .horarios-filter-form button,
+    .horarios-filter-form a {
+        width: 100%;
+        text-align: center;
+    }
+}

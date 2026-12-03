@@ -74,3 +74,93 @@ class PerfilCliente(models.Model):
 
     def __str__(self):
         return f"Perfil de {self.usuario.get_full_name() or self.usuario.email}"
+    
+class Servicio(models.Model):
+    nombre = models.CharField(
+        max_length=120,
+        unique=True,
+        verbose_name="Nombre del servicio",
+    )
+    precio = models.PositiveIntegerField(
+        verbose_name="Precio",
+    )
+    duracion_minutos = models.PositiveIntegerField(
+        verbose_name="Duración en minutos",
+    )
+    imagen = models.CharField(
+        max_length=255,
+        blank=True,
+        verbose_name="Imagen",
+        help_text="Nombre del archivo ubicado en static/inicio/img/",
+    )
+    activo = models.BooleanField(default=True)
+    orden = models.PositiveSmallIntegerField(default=0)
+
+    class Meta:
+        ordering = ["orden", "nombre"]
+        verbose_name = "Servicio"
+        verbose_name_plural = "Servicios"
+
+    def __str__(self):
+        return self.nombre
+
+
+class HorarioAtencion(models.Model):
+    DIAS_SEMANA = [
+        (0, "Lunes"),
+        (1, "Martes"),
+        (2, "Miércoles"),
+        (3, "Jueves"),
+        (4, "Viernes"),
+        (5, "Sábado"),
+        (6, "Domingo"),
+    ]
+
+    INTERVALOS = [
+        (5, "5 minutos"),
+        (10, "10 minutos"),
+        (15, "15 minutos"),
+        (20, "20 minutos"),
+        (30, "30 minutos"),
+        (45, "45 minutos"),
+        (60, "60 minutos"),
+    ]
+
+    dia_semana = models.PositiveSmallIntegerField(
+        choices=DIAS_SEMANA,
+        verbose_name="Día de atención",
+    )
+    hora_apertura = models.TimeField(
+        verbose_name="Hora de apertura",
+    )
+    hora_cierre = models.TimeField(
+        verbose_name="Hora de cierre",
+    )
+    intervalo_minutos = models.PositiveSmallIntegerField(
+        choices=INTERVALOS,
+        default=15,
+        verbose_name="Intervalo entre horarios",
+    )
+    activo = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["dia_semana", "hora_apertura"]
+        verbose_name = "Horario de atención"
+        verbose_name_plural = "Horarios de atención"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["dia_semana", "hora_apertura"],
+                name="horario_dia_apertura_unico",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(hora_cierre__gt=models.F("hora_apertura")),
+                name="horario_cierre_despues_apertura",
+            ),
+        ]
+
+    def __str__(self):
+        return (
+            f"{self.get_dia_semana_display()}: "
+            f"{self.hora_apertura.strftime('%H:%M')} - "
+            f"{self.hora_cierre.strftime('%H:%M')}"
+        )
