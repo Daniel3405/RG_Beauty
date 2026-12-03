@@ -20,10 +20,7 @@
       <a href="{% url 'sobreNosotros' %}">Sobre nosotros</a>
       <a href="{% url 'mi_cuenta' %}">Mi cuenta</a>
     </nav>
-    <div class="nav-actions">
-      <a href="#">Iniciar sesión</a>
-      <button type="button">Registrarse</button>
-    </div>
+    {% include "inicio/_auth_actions.html" %}
   </header>
 
   <main>

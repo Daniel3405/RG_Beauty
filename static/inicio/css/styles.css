@@ -102,6 +102,23 @@ body {
   cursor: pointer;
 }
 
+.nav-actions .btn-registrarse {
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 18px;
+  color: #fff;
+  background: var(--plum);
+  border-radius: 9px;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.nav-actions .btn-registrarse:hover { background: #493e60; }
+
+.logout-form { margin: 0; }
+
 .catalog {
   max-width: 1160px;
   margin: 0 auto;

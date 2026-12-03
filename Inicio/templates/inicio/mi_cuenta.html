@@ -23,22 +23,19 @@
       <a href="{% url 'sobreNosotros' %}">Sobre nosotros</a>
       <a class="active" href="{% url 'mi_cuenta' %}" aria-current="page">Mi cuenta</a>
     </nav>
-    <div class="nav-actions">
-      <a href="#">Iniciar sesión</a>
-      <button type="button">Registrarse</button>
-    </div>
+    {% include "inicio/_auth_actions.html" %}
   </header>
 
   <main>
     <section class="account-hero">
       <div>
-        <p class="account-kicker">MI CUENTA · MODO DEMOSTRACIÓN</p>
-        <h1>Hola, Camila</h1>
-        <p>Datos compartidos localmente con el panel de administración.</p>
+        <p class="account-kicker">MI CUENTA</p>
+        <h1>Hola, {{ nombre_cliente }}</h1>
+        <p>Tu información de registro y tus reservas.</p>
       </div>
       <div class="account-profile">
-        <span class="profile-avatar">CG</span>
-        <span><strong>Camila González</strong><small>Cliente demo</small></span>
+        <span class="profile-avatar">{{ iniciales_cliente }}</span>
+        <span><strong>{{ nombre_cliente }}</strong><small>Cliente RG Beauty</small></span>
       </div>
     </section>
 
@@ -65,43 +62,28 @@
       <div class="account-content">
         <section class="account-panel active" id="panel-reservas">
           <div class="panel-heading">
-            <div><h2>Mis reservas</h2><p>Los cambios administrativos aparecen en esta lista.</p></div>
+            <div><h2>Mis reservas</h2><p>Reservas asociadas a tu correo electrónico.</p></div>
             <a class="new-reservation" href="{% url 'agendar' %}">Nueva reserva</a>
           </div>
-          <div class="account-tabs">
-            <button class="active" type="button">Próximas</button>
-            <button type="button">Anteriores</button>
-            <button type="button">Canceladas</button>
-          </div>
           <div class="reservation-list">
-            <article class="reservation-card">
-              <div class="reservation-date"><strong>6</strong><small>DIC.</small></div>
-              <div class="reservation-info">
-                <div class="reservation-status confirmed"><span></span>Confirmada</div>
-                <h3>Corte de cabello mujer</h3>
-                <p><span class="meta-icon">◷</span> domingo, 6 de diciembre de 2026 · 09:30</p>
-                <p><span class="meta-icon">▤</span> Abono <strong>Abono verificado</strong></p>
-              </div>
-              <div class="reservation-actions">
-                <button type="button">Ver detalle</button>
-                <a href="{% url 'agendar' %}?servicio=Corte de cabello mujer">Reprogramar</a>
-                <button class="cancel" type="button">Cancelar</button>
-              </div>
-            </article>
-            <article class="reservation-card">
-              <div class="reservation-date"><strong>8</strong><small>DIC.</small></div>
-              <div class="reservation-info">
-                <div class="reservation-status pending"><span></span>Comprobante enviado</div>
-                <h3>Spa capilar · peinado</h3>
-                <p><span class="meta-icon">◷</span> martes, 8 de diciembre de 2026 · 12:30</p>
-                <p><span class="meta-icon">▤</span> Abono <strong>Comprobante enviado</strong></p>
-              </div>
-              <div class="reservation-actions">
-                <button type="button">Ver detalle</button>
-                <a href="{% url 'agendar' %}?servicio=Spa capilar · peinado">Reprogramar</a>
-                <button class="cancel" type="button">Cancelar</button>
-              </div>
-            </article>
+            {% for reserva in reservas %}
+              <article class="reservation-card">
+                <div class="reservation-date">
+                  <strong>{{ reserva.fecha|date:"d" }}</strong>
+                  <small>{{ reserva.fecha|date:"M"|upper }}</small>
+                </div>
+                <div class="reservation-info">
+                  <div class="reservation-status {% if reserva.estado == 'confirmada' %}confirmed{% elif reserva.estado == 'pendiente' %}pending{% else %}cancelled{% endif %}">
+                    <span></span>{{ reserva.get_estado_display }}
+                  </div>
+                  <h3>{{ reserva.servicio }}</h3>
+                  <p><span class="meta-icon">◷</span> {{ reserva.fecha|date:"d/m/Y" }} · {{ reserva.hora|time:"H:i" }}</p>
+                  <p><span class="meta-icon">▤</span> Abono: <strong>${{ reserva.monto_abono }} CLP</strong></p>
+                </div>
+              </article>
+            {% empty %}
+              <p class="account-empty">Aún no tienes reservas asociadas a este correo.</p>
+            {% endfor %}
           </div>
         </section>
 
@@ -110,8 +92,20 @@
             <div><h2>Mis abonos</h2><p>Registros locales asociados a tus reservas.</p></div>
           </div>
           <div class="payment-list">
-            <article><div><strong>RGB-1041</strong><p>Corte de cabello mujer</p><small>Monto definido por RG Beauty</small></div><span class="payment-state verified">● &nbsp;Abono verificado</span></article>
-            <article><div><strong>RGB-1048</strong><p>Spa capilar · peinado</p><small>Monto definido por RG Beauty</small></div><span class="payment-state sent">● &nbsp;Comprobante enviado</span></article>
+            {% for reserva in reservas %}
+              <article>
+                <div>
+                  <strong>Reserva #{{ reserva.pk }}</strong>
+                  <p>{{ reserva.servicio }}</p>
+                  <small>Abono: ${{ reserva.monto_abono }} CLP</small>
+                </div>
+                <span class="payment-state {% if reserva.estado == 'confirmada' %}verified{% else %}sent{% endif %}">
+                  ● &nbsp;{{ reserva.get_estado_display }}
+                </span>
+              </article>
+            {% empty %}
+              <p class="account-empty">Cuando tengas reservas, aquí aparecerá el estado de sus abonos.</p>
+            {% endfor %}
           </div>
         </section>
 
@@ -120,11 +114,11 @@
             <div class="details-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></div>
             <h2>Datos personales</h2>
             <dl>
-              <dt>Nombre</dt><dd>Camila González</dd>
-              <dt>Correo</dt><dd>camila@correo.cl</dd>
-              <dt>Teléfono</dt><dd>+56 9 1234 5678</dd>
+              <dt>Nombre</dt><dd>{{ nombre_cliente }}</dd>
+              <dt>Correo</dt><dd>{{ user.email }}</dd>
+              <dt>Teléfono</dt><dd>{{ perfil_cliente.telefono|default:"No registrado" }}</dd>
             </dl>
-            <p class="details-note">La edición persistente requiere autenticación y backend; no está disponible en esta demostración local.</p>
+            <p class="details-note">Estos datos se guardaron al crear tu cuenta.</p>
           </div>
         </section>
 

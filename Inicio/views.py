@@ -1,9 +1,14 @@
 from datetime import date, time
 
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError, transaction
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
+from django.views.decorators.http import require_POST
 
+from .forms import InicioSesionForm, RegistroClienteForm
 from .models import ConfiguracionPago, Reserva
 
 def inicio(request):
@@ -15,8 +20,77 @@ def servicios(request):
 def sobreNosotros(request):
     return render(request, 'inicio/sobre_nosotros.html')
 
+@login_required(login_url="iniciar_sesion")
 def MiCuenta(request):
-    return render(request, 'inicio/mi_cuenta.html')
+    nombre_cliente = request.user.get_full_name().strip() or request.user.email
+    iniciales = "".join(
+        palabra[0] for palabra in nombre_cliente.split()[:2]
+    ).upper()
+
+    return render(
+        request,
+        "inicio/mi_cuenta.html",
+        {
+            "nombre_cliente": nombre_cliente,
+            "iniciales_cliente": iniciales or nombre_cliente[:2].upper(),
+            "perfil_cliente": getattr(request.user, "perfil_cliente", None),
+            "reservas": Reserva.objects.filter(
+                correo__iexact=request.user.email
+            ).order_by("fecha", "hora"),
+        },
+    )
+
+
+def iniciar_sesion(request):
+    if request.user.is_authenticated:
+        return redirect("mi_cuenta")
+
+    form = InicioSesionForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        usuario = authenticate(
+            request,
+            username=form.cleaned_data["correo"].strip().lower(),
+            password=form.cleaned_data["password"],
+        )
+        if usuario is None:
+            form.add_error(None, "El correo o la contraseña no son correctos.")
+        else:
+            login(request, usuario)
+            destino = request.POST.get("next", "")
+            if url_has_allowed_host_and_scheme(
+                destino,
+                allowed_hosts={request.get_host()},
+                require_https=request.is_secure(),
+            ):
+                return redirect(destino)
+            return redirect("mi_cuenta")
+
+    return render(request, "inicio/iniciar_sesion.html", {"form": form})
+
+
+def registrarse(request):
+    if request.user.is_authenticated:
+        return redirect("inicio")
+
+    form = RegistroClienteForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        try:
+            with transaction.atomic():
+                usuario = form.save()
+        except IntegrityError:
+            form.add_error("correo", "Ya existe una cuenta con este correo.")
+        else:
+            login(request, usuario)
+            return redirect("mi_cuenta")
+
+    return render(request, "inicio/registrarse.html", {"form": form})
+
+
+@require_POST
+def cerrar_sesion(request):
+    logout(request)
+    return redirect("inicio")
+
 
 SERVICIOS_AGENDABLES = [
     ("Spa capilar · peinado", 49990, "1 h 40 min"),

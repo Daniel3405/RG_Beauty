@@ -6,5 +6,8 @@ urlpatterns = [
     path("servicios/", views.servicios, name="servicios"),
     path("sobre-nosotros/", views.sobreNosotros, name="sobreNosotros"),
     path("mi-cuenta/", views.MiCuenta, name="mi_cuenta"),
+    path("iniciar-sesion/", views.iniciar_sesion, name="iniciar_sesion"),
+    path("registrarse/", views.registrarse, name="registrarse"),
+    path("cerrar-sesion/", views.cerrar_sesion, name="cerrar_sesion"),
     path("agendar/", views.agendar, name="agendar"),
 ]

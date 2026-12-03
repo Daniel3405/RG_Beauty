@@ -1,4 +1,5 @@
 from django.db import models
+from django.contrib.auth.models import User
 
 
 class Reserva(models.Model):
@@ -61,3 +62,15 @@ class ConfiguracionPago(models.Model):
     def save(self, *args, **kwargs):
         self.pk = 1
         super().save(*args, **kwargs)
+
+
+class PerfilCliente(models.Model):
+    usuario = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,
+        related_name="perfil_cliente",
+    )
+    telefono = models.CharField(max_length=30)
+
+    def __str__(self):
+        return f"Perfil de {self.usuario.get_full_name() or self.usuario.email}"

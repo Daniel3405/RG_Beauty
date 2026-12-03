@@ -1,0 +1,44 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Registrarse | RG Beauty</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'inicio/css/auth.css' %}">
+</head>
+<body class="auth-page">
+  <header class="auth-header">
+    <a class="auth-brand" href="{% url 'inicio' %}" aria-label="Volver al inicio">
+      <span class="auth-brand__mark">RG</span>
+      <span><strong>RG Beauty</strong><small>SPA &amp; BIENESTAR</small></span>
+    </a>
+    <a class="auth-back" href="{% url 'inicio' %}">← Volver al inicio</a>
+  </header>
+  <main class="auth-main">
+    <section class="auth-card auth-card--register" aria-labelledby="auth-title">
+      <p class="auth-kicker">Bienvenida a RG Beauty</p>
+      <h1 id="auth-title">Crear cuenta</h1>
+      <p class="auth-intro">Completa tus datos para registrarte.</p>
+      <form method="post" class="auth-form">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="auth-error" role="alert">{{ form.non_field_errors }}</div>
+        {% endif %}
+        {% for field in form %}
+          <div class="auth-field">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% for error in field.errors %}<span class="field-error">{{ error }}</span>{% endfor %}
+          </div>
+        {% endfor %}
+        <button class="auth-submit" type="submit">Crear cuenta</button>
+      </form>
+      <p class="auth-switch">¿Ya tienes una cuenta? <a href="{% url 'iniciar_sesion' %}">Inicia sesión</a></p>
+    </section>
+  </main>
+</body>
+</html>
