@@ -1077,3 +1077,212 @@ button {
         max-width: none;
     }
 }
+
+/* =========================================
+   CLIENTES RG BEAUTY
+========================================= */
+
+.clientes-filtros {
+    margin-bottom: 17px;
+}
+
+.clientes-search-form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.clientes-search-form input,
+.clientes-search-form select {
+    height: 42px;
+    padding: 0 13px;
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+    background: white;
+    color: var(--admin-text);
+    font-size: 11px;
+}
+
+.clientes-search-form input {
+    flex: 1;
+    min-width: 220px;
+}
+
+.clientes-search-form select {
+    min-width: 150px;
+}
+
+.clientes-clear {
+    color: var(--admin-muted);
+    font-size: 11px;
+    padding: 10px;
+}
+
+.clientes-clear:hover {
+    color: var(--admin-primary);
+}
+
+.clientes-tabla {
+    margin-bottom: 20px;
+}
+
+.clientes-tabla .admin-table {
+    min-width: 800px;
+}
+
+.clientes-tabla .admin-table td {
+    vertical-align: middle;
+}
+
+.clientes-tabla .admin-table td strong {
+    color: var(--admin-text);
+}
+
+.clientes-empty {
+    text-align: center !important;
+    padding: 35px !important;
+    color: var(--admin-muted);
+}
+
+@media (max-width: 600px) {
+
+    .clientes-search-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .clientes-search-form input,
+    .clientes-search-form select {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .clientes-search-form .admin-primary-button {
+        width: 100%;
+    }
+
+}
+
+/* =========================================
+   ABONOS RG BEAUTY
+========================================= */
+
+.abonos-configuracion,
+.abonos-filtros {
+    margin-bottom: 17px;
+}
+
+.abonos-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px;
+    margin-bottom: 17px;
+}
+
+.abonos-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 17px;
+}
+
+.abonos-field:last-child {
+    margin-bottom: 20px;
+}
+
+.abonos-field label {
+    font-size: 11px;
+    font-weight: bold;
+    color: var(--admin-text);
+}
+
+.abonos-field input,
+.abonos-field textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+    background: white;
+    color: var(--admin-text);
+    font-family: inherit;
+    font-size: 12px;
+    outline: none;
+}
+
+.abonos-field input:focus,
+.abonos-field textarea:focus {
+    border-color: var(--admin-primary);
+    box-shadow: 0 0 0 2px #c9819520;
+}
+
+.abonos-field textarea {
+    resize: vertical;
+    min-height: 95px;
+}
+
+.abonos-search-form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.abonos-search-form input,
+.abonos-search-form select {
+    height: 42px;
+    padding: 0 13px;
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+    background: white;
+    color: var(--admin-text);
+    font-size: 11px;
+}
+
+.abonos-search-form input {
+    flex: 1;
+    min-width: 220px;
+}
+
+.abonos-search-form select {
+    min-width: 165px;
+}
+
+.abonos-tabla {
+    margin-bottom: 20px;
+}
+
+.abonos-tabla .admin-table {
+    min-width: 850px;
+}
+
+.abonos-tabla .admin-table td small {
+    display: inline-block;
+    color: var(--admin-muted);
+    margin-top: 5px;
+    font-size: 9px;
+}
+
+@media (max-width: 650px) {
+
+    .abonos-form-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .abonos-search-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .abonos-search-form input,
+    .abonos-search-form select {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .abonos-search-form button {
+        width: 100%;
+    }
+
+}
