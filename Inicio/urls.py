@@ -38,8 +38,69 @@ urlpatterns = [
         name="gestion_abonos",
     ),
     path(
-    "administracion/notificaciones/",
-    admin_views.gestion_notificaciones,
-    name="gestion_notificaciones",
+        "administracion/notificaciones/",
+        admin_views.gestion_notificaciones,
+        name="gestion_notificaciones",
+    ),
+    path(
+        "administracion/servicios/",
+        admin_views.gestion_servicios,
+        name="gestion_servicios",
+    ),
+    path(
+        "administracion/servicios/nuevo/",
+        admin_views.crear_servicio,
+        name="crear_servicio",
+    ),
+    path(
+        "administracion/servicios/<int:servicio_id>/editar/",
+        admin_views.editar_servicio,
+        name="editar_servicio",
+    ),
+    path(
+        "administracion/servicios/<int:servicio_id>/estado/",
+        admin_views.cambiar_estado_servicio,
+        name="cambiar_estado_servicio",
+    ),
+        path(
+        "administracion/servicios/",
+        admin_views.gestion_servicios,
+        name="gestion_servicios",
+    ),
+    path(
+        "administracion/servicios/nuevo/",
+        admin_views.crear_servicio,
+        name="crear_servicio",
+    ),
+    path(
+        "administracion/servicios/<int:servicio_id>/editar/",
+        admin_views.editar_servicio,
+        name="editar_servicio",
+    ),
+    path(
+        "administracion/servicios/<int:servicio_id>/estado/",
+        admin_views.cambiar_estado_servicio,
+        name="cambiar_estado_servicio",
+    ),
+    path(
+    "administracion/horarios/",
+    admin_views.gestion_horarios,
+    name="gestion_horarios",
+),
+path(
+    "administracion/horarios/nuevo/",
+    admin_views.crear_horario,
+    name="crear_horario",
+),
+path(
+    "administracion/horarios/<int:horario_id>/editar/",
+    admin_views.editar_horario,
+    name="editar_horario",
+),
+path(
+    "administracion/horarios/<int:horario_id>/estado/",
+    admin_views.cambiar_estado_horario,
+    name="cambiar_estado_horario",
 ),
 ]
+
