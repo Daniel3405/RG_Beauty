@@ -27,5 +27,19 @@ urlpatterns = [
         admin_views.actualizar_estado_reserva,
         name="actualizar_estado_reserva",
     ),
-
+    path(
+        "administracion/clientes/",
+        admin_views.gestion_clientes,
+        name="gestion_clientes",
+    ),
+    path(
+        "administracion/abonos/",
+        admin_views.gestion_abonos,
+        name="gestion_abonos",
+    ),
+    path(
+    "administracion/notificaciones/",
+    admin_views.gestion_notificaciones,
+    name="gestion_notificaciones",
+),
 ]

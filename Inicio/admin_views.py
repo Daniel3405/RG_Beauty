@@ -7,7 +7,9 @@ from django.utils import timezone
 from django.utils.dateparse import parse_date
 from django.views.decorators.http import require_POST
 from datetime import timedelta
-from .models import Reserva, ConfiguracionPago
+from .models import Reserva, ConfiguracionPago, PerfilCliente
+from django.db.models import Count, IntegerField, OuterRef, Subquery, Value
+from django.db.models.functions import Coalesce
 
 
 # ==========================================
@@ -265,3 +267,227 @@ def actualizar_estado_reserva(request, reserva_id):
     )
 
     return redirect("gestion_reservas")
+
+
+# ==========================================
+# GESTIÓN DE CLIENTES
+# ==========================================
+
+@login_required(login_url="iniciar_sesion")
+def gestion_clientes(request):
+
+    if not request.user.is_staff:
+        return HttpResponseForbidden(
+            "No tienes permisos para acceder a esta sección."
+        )
+
+    # Contar las reservas realizadas por cada cliente.
+    reservas_por_cliente = (
+        Reserva.objects.filter(
+            correo__iexact=OuterRef("usuario__email")
+        )
+        .order_by()
+        .values("correo")
+        .annotate(total=Count("id"))
+        .values("total")[:1]
+    )
+
+    # Consultar los perfiles de clientes.
+    clientes = (
+        PerfilCliente.objects
+        .select_related("usuario")
+        .annotate(
+            total_reservas=Coalesce(
+                Subquery(
+                    reservas_por_cliente,
+                    output_field=IntegerField()
+                ),
+                Value(0)
+            )
+        )
+        .order_by("usuario__first_name")
+    )
+
+    # Búsqueda.
+    busqueda = request.GET.get("q", "").strip()
+
+    if busqueda:
+        clientes = clientes.filter(
+            Q(usuario__first_name__icontains=busqueda) |
+            Q(usuario__email__icontains=busqueda) |
+            Q(telefono__icontains=busqueda)
+        )
+
+    # Filtro por estado de cuenta.
+    estado = request.GET.get("estado", "")
+
+    if estado == "activo":
+        clientes = clientes.filter(usuario__is_active=True)
+
+    elif estado == "inactivo":
+        clientes = clientes.filter(usuario__is_active=False)
+
+    contexto = {
+        "clientes": clientes,
+        "busqueda": busqueda,
+        "estado_seleccionado": estado,
+        "total_clientes": clientes.count(),
+    }
+
+    return render(
+        request,
+        "administracion/clientes.html",
+        contexto
+    )
+
+# ==========================================
+# GESTIÓN DE ABONOS Y PAGOS
+# ==========================================
+
+@login_required(login_url="iniciar_sesion")
+def gestion_abonos(request):
+
+    if not request.user.is_staff:
+        return HttpResponseForbidden(
+            "No tienes permisos para acceder a esta sección."
+        )
+
+    # Obtener configuración existente
+    configuracion_pago = ConfiguracionPago.objects.first()
+
+    # Guardar configuración mediante POST
+    if request.method == "POST":
+
+        monto = request.POST.get("monto_abono", "").strip()
+        forma_pago = request.POST.get("forma_pago", "").strip()
+        instrucciones = request.POST.get("instrucciones", "").strip()
+
+        try:
+            monto_validado = int(monto)
+
+            if monto_validado < 0:
+                raise ValueError
+
+            if len(forma_pago) > 60:
+                raise ValueError
+
+        except (ValueError, TypeError):
+            messages.error(
+                request,
+                "Ingresa un monto válido y una forma de pago de máximo 60 caracteres."
+            )
+        else:
+            if configuracion_pago is None:
+                configuracion_pago = ConfiguracionPago()
+
+            configuracion_pago.monto_abono = monto_validado
+            configuracion_pago.forma_pago = forma_pago
+            configuracion_pago.instrucciones = instrucciones
+
+            configuracion_pago.save()
+
+            messages.success(
+                request,
+                "La configuración de pagos se actualizó correctamente."
+            )
+
+            return redirect("gestion_abonos")
+
+    # Consultar reservas
+    reservas = Reserva.objects.all().order_by("-fecha", "-hora")
+
+    # Búsqueda
+    busqueda = request.GET.get("q", "").strip()
+
+    if busqueda:
+        reservas = reservas.filter(
+            Q(cliente__icontains=busqueda) |
+            Q(correo__icontains=busqueda) |
+            Q(telefono__icontains=busqueda) |
+            Q(servicio__icontains=busqueda)
+        )
+
+    # Filtro por estado
+    estado = request.GET.get("estado", "")
+    estados_validos = dict(Reserva.ESTADOS)
+
+    if estado in estados_validos:
+        reservas = reservas.filter(estado=estado)
+    else:
+        estado = ""
+
+    contexto = {
+        "configuracion_pago": configuracion_pago,
+        "reservas": reservas,
+        "busqueda": busqueda,
+        "estado_seleccionado": estado,
+        "estados": Reserva.ESTADOS,
+        "total_abonos_pendientes": Reserva.objects.filter(
+            estado="pendiente"
+        ).count(),
+        "total_reservas": reservas.count(),
+    }
+
+    return render(
+        request,
+        "administracion/abonos.html",
+        contexto
+    )
+
+# ==========================================
+# CENTRO DE NOTIFICACIONES
+# ==========================================
+
+@login_required(login_url="iniciar_sesion")
+def gestion_notificaciones(request):
+
+    if not request.user.is_staff:
+        return HttpResponseForbidden(
+            "No tienes permisos para acceder a esta sección."
+        )
+
+    # Consultar reservas reales
+    reservas = Reserva.objects.all().order_by("-fecha_creacion")
+
+    # Filtro por estado
+    estado = request.GET.get("estado", "").strip()
+    estados_validos = dict(Reserva.ESTADOS)
+
+    if estado in estados_validos:
+        reservas = reservas.filter(estado=estado)
+    else:
+        estado = ""
+
+    # Búsqueda
+    busqueda = request.GET.get("q", "").strip()
+
+    if busqueda:
+        reservas = reservas.filter(
+            Q(cliente__icontains=busqueda) |
+            Q(correo__icontains=busqueda) |
+            Q(telefono__icontains=busqueda) |
+            Q(servicio__icontains=busqueda)
+        )
+
+    contexto = {
+        "reservas": reservas[:30],
+        "total_notificaciones": reservas.count(),
+        "pendientes": Reserva.objects.filter(
+            estado="pendiente"
+        ).count(),
+        "confirmadas": Reserva.objects.filter(
+            estado="confirmada"
+        ).count(),
+        "rechazadas": Reserva.objects.filter(
+            estado="rechazada"
+        ).count(),
+        "estados": Reserva.ESTADOS,
+        "estado_seleccionado": estado,
+        "busqueda": busqueda,
+    }
+
+    return render(
+        request,
+        "administracion/notificaciones.html",
+        contexto
+    )
