@@ -114,6 +114,12 @@ SERVICIOS_AGENDABLES = [
 ]
 def agendar(request):
     configuracion = ConfiguracionPago.objects.first()
+    usuario_autenticado = request.user.is_authenticated
+    perfil_cliente = (
+        getattr(request.user, "perfil_cliente", None)
+        if usuario_autenticado
+        else None
+    )
 
     imagenes = [
         "photo-1560066984-138dadb4c035.avif",
@@ -139,12 +145,38 @@ def agendar(request):
         "servicio_seleccionado": request.GET.get("servicio", ""),
         "configuracion": configuracion,
         "error": "",
+        "usuario_autenticado": usuario_autenticado,
+        "telefono_de_cuenta": perfil_cliente is not None,
     }
+
+    if usuario_autenticado:
+        contexto.update(
+            {
+                "cliente": request.user.get_full_name().strip() or request.user.email,
+                "correo": request.user.email,
+                "telefono": (
+                    perfil_cliente.telefono
+                    if perfil_cliente
+                    else request.POST.get("telefono", "").strip()
+                ),
+            }
+        )
+    else:
+        contexto.update(
+            {
+                "cliente": request.POST.get("cliente", "").strip(),
+                "correo": request.POST.get("correo", "").strip(),
+                "telefono": request.POST.get("telefono", "").strip(),
+            }
+        )
 
     if request.method == "GET":
         return render(request, "inicio/agendar.html", contexto)
 
     datos = request.POST
+    cliente = contexto["cliente"]
+    correo = contexto["correo"]
+    telefono = contexto["telefono"]
     servicio = next(
         (item for item in SERVICIOS_AGENDABLES if item[0] == datos.get("servicio")),
         None,
@@ -163,11 +195,11 @@ def agendar(request):
         contexto["error"] = "Revisa la fecha y el horario."
     elif fecha_reserva < timezone.localdate():
         contexto["error"] = "La fecha debe ser hoy o posterior."
-    elif not datos.get("cliente", "").strip():
+    elif not cliente:
         contexto["error"] = "Escribe tu nombre."
-    elif not datos.get("correo", "").strip():
+    elif not correo:
         contexto["error"] = "Escribe tu correo."
-    elif not datos.get("telefono", "").strip():
+    elif not telefono:
         contexto["error"] = "Escribe tu teléfono."
     elif not datos.get("acepta_pendiente"):
         contexto["error"] = "Confirma que entiendes que la reserva queda pendiente."
@@ -180,9 +212,9 @@ def agendar(request):
     try:
         with transaction.atomic():
             reserva = Reserva.objects.create(
-                cliente=datos["cliente"].strip(),
-                correo=datos["correo"].strip(),
-                telefono=datos["telefono"].strip(),
+                cliente=cliente,
+                correo=correo,
+                telefono=telefono,
                 servicio=servicio[0],
                 valor_servicio=servicio[1],
                 fecha=fecha_reserva,
