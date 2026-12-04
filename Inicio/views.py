@@ -450,11 +450,7 @@ def agendar(request):
                 valor_servicio=servicio.precio,
                 fecha=fecha_reserva,
                 hora=hora_reserva,
-                monto_abono=(
-                    configuracion.monto_abono
-                    if configuracion
-                    else 0
-                ),
+               monto_abono=(servicio.precio * 30 + 50) // 100,
             )
 
     except IntegrityError:
