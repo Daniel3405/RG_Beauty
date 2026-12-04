@@ -487,8 +487,8 @@
           <span>Correo</span><strong id="resumenCorreo">—</strong>
           <span>Teléfono</span><strong id="resumenTelefono">—</strong>
           <span>Valor del servicio</span><strong id="resumenPrecio">—</strong>
-          <span>Monto del abono</span>
-        <strong>Definido por RG Beauty</strong>
+          <span>Abono (30%)</span>
+          <strong id="resumenAbono">—</strong>
         </div>
 
         <div class="payment-note">
@@ -528,6 +528,7 @@
     function actualizarResumen() {
       const opcion = document.querySelector('input[name="servicio"]:checked');
       const precio = opcion ? Number(opcion.dataset.precio) : null;
+      const abono = precio !== null ? Math.round(precio * 0.30) : null;
       const fechaValor = fechaInput.value;
       const fecha = fechaValor ? new Date(fechaValor + "T12:00:00") : null;
 
@@ -535,6 +536,8 @@
       document.getElementById("resumenDuracion").textContent = opcion ? opcion.dataset.duracion : "—";
       document.getElementById("resumenPrecio").textContent =
         precio !== null ? "$" + formatoPeso.format(precio) : "—";
+        document.getElementById("resumenAbono").textContent =
+  abono !== null ? "$" + formatoPeso.format(abono) : "—";
 
       document.getElementById("resumenFecha").textContent = fecha
         ? fecha.toLocaleDateString("es-CL", {
@@ -559,6 +562,8 @@
         opcion ? opcion.dataset.duracion : "Duración por confirmar";
       document.getElementById("asidePrecio").textContent =
         precio !== null ? "$" + formatoPeso.format(precio) : "—";
+      document.getElementById("asideAbono").textContent =
+        abono !== null ? "$" + formatoPeso.format(abono) : "—";
       if (opcion) document.getElementById("asideImagen").src = opcion.dataset.imagen;
 
       document.getElementById("asideFecha").textContent = fecha
