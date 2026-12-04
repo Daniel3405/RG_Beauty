@@ -1,0 +1,351 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sobre nosotros | RG Beauty</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'inicio/css/styles.css' %}">
+  <style>
+    .about-page {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      font-family: Inter, Arial, sans-serif;
+    }
+
+    .about-page .navbar {
+      height: 78px;
+      flex: 0 0 auto;
+      background: #fff;
+    }
+
+    .about-page .nav-links .active {
+      position: relative;
+    }
+
+    .about-page .nav-links .active::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      bottom: -26px;
+      left: 0;
+      height: 2px;
+      background: #c86f8e;
+    }
+
+    .about-main {
+      flex: 1 0 auto;
+      display: flex;
+      align-items: center;
+      background: #fff;
+    }
+
+    .about-content {
+      width: min(1160px, calc(100% - 64px));
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 290px;
+      gap: 72px;
+      align-items: start;
+      margin: 0 auto;
+      padding: 38px 0 42px;
+    }
+
+    .about-copy { padding-top: 2px; }
+
+    .about-kicker {
+      margin-bottom: 9px;
+      color: #a94f73;
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+    }
+
+    .about-copy h1 {
+      margin: 0 0 12px;
+      color: #30283f;
+      font: 400 34px/1.12 "DM Serif Display", Georgia, serif;
+      letter-spacing: -0.02em;
+    }
+
+    .about-copy > p:not(.about-kicker) {
+      max-width: 590px;
+      margin: 0;
+      color: #777080;
+      font-size: 12px;
+      line-height: 1.65;
+    }
+
+    .about-principles {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      max-width: 590px;
+      margin-top: 26px;
+    }
+
+    .principle {
+      padding-right: 22px;
+    }
+
+    .principle strong {
+      display: block;
+      margin-bottom: 8px;
+      color: #da95aa;
+      font: 400 20px/1 "DM Serif Display", Georgia, serif;
+    }
+
+    .principle span {
+      display: block;
+      color: #665e70;
+      font-size: 8.5px;
+      line-height: 1.4;
+    }
+
+    .contact-card {
+      width: 290px;
+      padding: 30px 27px 24px;
+      background: #fff;
+      border: 1px solid #ebe4dc;
+      border-radius: 13px;
+      box-shadow: 0 10px 28px rgba(64, 48, 57, .08);
+    }
+
+    .contact-card > small {
+      display: block;
+      margin-bottom: 8px;
+      color: #d16b8b;
+      font-size: 8px;
+      font-weight: 800;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+
+    .contact-card h2 {
+      margin: 0 0 10px;
+      color: #30283f;
+      font: 700 20px/1.2 "DM Serif Display", Georgia, serif;
+    }
+
+    .contact-card p {
+      margin: 0 0 18px;
+      color: #777080;
+      font-size: 12px;
+      line-height: 1.55;
+    }
+
+    .whatsapp-button {
+      width: 100%;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #fff;
+      background: #a9cbd1;
+      border-radius: 8px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .whatsapp-button svg {
+      width: 15px;
+      height: 15px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.7;
+    }
+
+    .contact-card .contact-note {
+      margin: 12px 0 0;
+      text-align: center;
+      font-size: 7.5px;
+      line-height: 1.5;
+    }
+
+    .about-footer {
+      flex: 0 0 auto;
+      background: #fbf8f3;
+      border-top: 1px solid #eee7df;
+    }
+
+    .footer-content {
+      width: min(960px, calc(100% - 64px));
+      margin: 0 auto;
+      padding: 48px 0 38px;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.45fr 1fr 1fr 1fr;
+      gap: 46px;
+      padding-bottom: 34px;
+    }
+
+    .footer-brand {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .footer-brand .brand__mark {
+      width: 34px;
+      height: 34px;
+      flex: 0 0 auto;
+      background: #d995a9;
+    }
+
+    .footer-brand strong {
+      display: block;
+      color: #30283f;
+      font: 400 14px/1 Georgia, serif;
+    }
+
+    .footer-brand small {
+      display: block;
+      margin-top: 4px;
+      color: #9a7c88;
+      font-size: 6px;
+      font-weight: 700;
+      letter-spacing: .18em;
+    }
+
+    .footer-description {
+      margin: 12px 0 0;
+      color: #777080;
+      font-size: 8.5px;
+      line-height: 1.55;
+    }
+
+    .footer-column h3 {
+      margin: 2px 0 11px;
+      color: #30283f;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .footer-column a,
+    .footer-column span {
+      display: block;
+      margin: 7px 0;
+      color: #777080;
+      font-size: 9px;
+    }
+
+    .footer-bottom {
+      padding-top: 18px;
+      color: #777080;
+      border-top: 1px solid #ded9cf;
+      font-size: 8px;
+    }
+
+    @media (max-width: 900px) {
+      .about-content {
+        grid-template-columns: 1fr;
+        gap: 30px;
+        padding: 50px 0;
+      }
+      .contact-card { width: 100%; max-width: 420px; }
+      .footer-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 580px) {
+      .about-page .nav-links { display: none; }
+      .about-content,
+      .footer-content { width: calc(100% - 32px); }
+      .about-principles { gap: 12px; }
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 24px; }
+    }
+  </style>
+</head>
+<body class="about-page">
+  <header class="navbar">
+    <a class="brand" href="{% url 'inicio' %}">
+      <span class="brand__mark">RG</span>
+      <span><strong>RG Beauty</strong><small>SPA &amp; BIENESTAR</small></span>
+    </a>
+    <nav class="nav-links" aria-label="Navegación principal">
+      <a href="{% url 'inicio' %}">Inicio</a>
+      <a href="{% url 'servicios' %}">Servicios</a>
+      <a class="active" href="{% url 'sobreNosotros' %}">Sobre nosotros</a>
+      <a href="{% url 'mi_cuenta' %}">Mi cuenta</a>
+    </nav>
+    {% include "inicio/_auth_actions.html" %}
+  </header>
+  <main class="about-main">
+    <div class="about-content">
+      <section class="about-copy">
+        <p class="about-kicker">Nuestra esencia</p>
+        <h1>Cuidamos lo que te hace única</h1>
+        <p>En RG Beauty Spa creemos que la belleza comienza cuando te das un momento para ti. Combinamos atención cercana, técnica y cuidado en cada experiencia.</p>
+
+        <div class="about-principles">
+          <div class="principle">
+            <strong>01</strong>
+            <span>Escuchamos lo que necesitas</span>
+          </div>
+          <div class="principle">
+            <strong>02</strong>
+            <span>Cuidamos cada detalle</span>
+          </div>
+          <div class="principle">
+            <strong>03</strong>
+            <span>Respetamos tu tiempo</span>
+          </div>
+        </div>
+      </section>
+
+      <aside class="contact-card">
+        <small>Contacto</small>
+        <h2>¿Tienes una consulta?</h2>
+        <p>Contáctanos para resolver dudas sobre servicios, disponibilidad o tu reserva.</p>
+        <a class="whatsapp-button" href="https://wa.me/" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.5L3 20l1.1-5.2A8.5 8.5 0 1 1 21 11.5z"/>
+            <path d="M8.3 8.1c.2-.5.4-.5.7-.5h.5c.2 0 .4 0 .5.4l.7 1.7c.1.3 0 .5-.1.7l-.6.7c-.2.2-.1.4 0 .6.5.9 1.2 1.6 2.1 2.1.2.1.4.2.6 0l.8-1c.2-.2.4-.3.7-.2l1.7.8c.3.1.4.3.4.5 0 .3-.1 1.1-.5 1.5-.4.5-1.2.9-2 .9-1 0-2.3-.4-4-1.5-1.5-.9-2.7-2.2-3.5-3.7-.8-1.5-1-2.8-.6-3.6.3-.4.7-.8 1.1-1z"/>
+          </svg>
+          WhatsApp no conectado
+        </a>
+        <p class="contact-note">Integración externa sujeta a disponibilidad y consentimiento.</p>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="about-footer">
+    <div class="footer-content">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">
+            <span class="brand__mark">RG</span>
+            <span><strong>RG Beauty</strong><small>SPA &amp; BIENESTAR</small></span>
+          </div>
+          <p class="footer-description">Experiencias de belleza y bienestar pensadas para ti.</p>
+        </div>
+        <div class="footer-column">
+          <h3>Explora</h3>
+          <a href="{% url 'servicios' %}">Servicios</a>
+          <a href="{% url 'agendar' %}">Reservar cita</a>
+          <a href="{% url 'mi_cuenta' %}">Mi cuenta</a>
+        </div>
+        <div class="footer-column">
+          <h3>Prototipo</h3>
+          <a href="{% url 'sobreNosotros' %}">Sistema visual</a>
+          <a href="{% url 'agendar' %}">Pruebas de reserva</a>
+          <span>Accesos por rol</span>
+        </div>
+        <div class="footer-column">
+          <h3>Contacto</h3>
+          <span>Chile</span>
+          <span>Horario por confirmar</span>
+          <span>Atención previa reserva</span>
+        </div>
+      </div>
+      <div class="footer-bottom">© 2026 RG Beauty Spa · Prototipo académico de alta fidelidad</div>
+    </div>
+  </footer>
+</body>
+</html>

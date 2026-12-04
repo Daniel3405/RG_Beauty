@@ -1,0 +1,21 @@
+﻿# Archivos temporales de Python
+__pycache__/
+*.py[cod]
+
+# Entornos virtuales
+.venv/
+venv/
+env/
+
+# Variables de entorno y secretos
+.env
+.env.*
+!.env.example
+
+# Bases de datos locales
+db.sqlite3
+db.sqlite3-journal
+
+# Archivos multimedia y estáticos generados
+media/
+staticfiles/

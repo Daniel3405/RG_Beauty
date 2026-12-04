@@ -1,0 +1,1787 @@
+
+/* =========================================
+   RG BEAUTY - PANEL DE ADMINISTRACIÓN
+   Diseño basado en el prototipo de Figma
+========================================= */
+
+:root {
+    --admin-sidebar: #35252d;
+    --admin-sidebar-active: #523943;
+    --admin-primary: #c98195;
+    --admin-background: #f8f5f6;
+    --admin-white: #ffffff;
+    --admin-border: #eadde2;
+    --admin-text: #30232a;
+    --admin-muted: #857780;
+    --admin-green: #e5f2ed;
+    --admin-green-text: #347764;
+    --admin-yellow: #fff3d8;
+    --admin-yellow-text: #a66a17;
+    --admin-pink: #f6e6eb;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    color: var(--admin-text);
+    background: var(--admin-background);
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+button {
+    font-family: inherit;
+}
+
+/* =========================================
+   ESTRUCTURA GENERAL
+========================================= */
+
+.admin-layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+.admin-sidebar {
+    width: 225px;
+    min-width: 225px;
+    min-height: 100vh;
+    background: var(--admin-sidebar);
+    color: white;
+    display: flex;
+    flex-direction: column;
+    padding: 20px 9px;
+}
+
+.admin-main {
+    flex: 1;
+    min-width: 0;
+}
+
+/* =========================================
+   MENU LATERAL
+========================================= */
+
+.sidebar-logo {
+    height: 62px;
+    display: flex;
+    align-items: center;
+    padding: 0 8px 18px;
+    border-bottom: 1px solid #594650;
+}
+
+.logo-circle {
+    width: 43px;
+    height: 43px;
+    border-radius: 50%;
+    background: var(--admin-primary);
+    border: 3px solid #e8c8d2;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: Georgia, serif;
+    font-weight: bold;
+    font-style: italic;
+    font-size: 18px;
+    color: white;
+}
+
+.sidebar-business {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 22px 8px;
+    margin-bottom: 3px;
+}
+
+.sidebar-business-icon {
+    width: 35px;
+    height: 35px;
+    border-radius: 9px;
+    background: var(--admin-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-family: Georgia, serif;
+}
+
+.sidebar-business strong {
+    display: block;
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.sidebar-business small {
+    color: #d7bac5;
+    font-size: 10px;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.sidebar-link {
+    min-height: 43px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #e5d9de;
+    transition: background 0.2s;
+}
+
+.sidebar-link:hover,
+.sidebar-link.active {
+    background: var(--admin-sidebar-active);
+    color: white;
+}
+
+.sidebar-link.active {
+    font-weight: bold;
+}
+
+.sidebar-icon {
+    width: 17px;
+    text-align: center;
+    font-size: 16px;
+}
+
+.sidebar-bottom {
+    margin-top: auto;
+    padding: 18px 7px 0;
+    border-top: 1px solid #594650;
+}
+
+.sidebar-profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.profile-circle {
+    width: 39px;
+    height: 39px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #795869;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.sidebar-profile strong {
+    display: block;
+    font-size: 12px;
+}
+
+.sidebar-profile small {
+    color: #d7bac5;
+    display: block;
+    font-size: 10px;
+    margin-top: 5px;
+}
+
+.sidebar-logout {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #d7bac5;
+    font-size: 12px;
+    padding: 10px 5px;
+    width: 100%;
+}
+
+.sidebar-logout:hover {
+    color: white;
+}
+
+.sidebar-logout button {
+    cursor: pointer;
+    color: inherit;
+    border: none;
+    background: none;
+    font-size: inherit;
+}
+
+/* =========================================
+   ENCABEZADO
+========================================= */
+
+.admin-topbar {
+    height: 76px;
+    background: white;
+    border-bottom: 1px solid var(--admin-border);
+    padding: 13px 29px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.topbar-title small {
+    color: var(--admin-muted);
+    font-size: 10px;
+}
+
+.topbar-title h1 {
+    margin: 4px 0 0;
+    font-family: Georgia, serif;
+    font-size: 23px;
+    font-weight: bold;
+}
+
+.topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.demo-label {
+    background: var(--admin-yellow);
+    color: var(--admin-yellow-text);
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 9px;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+}
+
+.admin-avatar {
+    width: 37px;
+    height: 37px;
+    border-radius: 50%;
+    background: var(--admin-sidebar);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 11px;
+}
+
+/* =========================================
+   CONTENIDO
+========================================= */
+
+.admin-content {
+    padding: 30px;
+    max-width: 1600px;
+    margin: auto;
+}
+
+.admin-welcome {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.admin-welcome h2 {
+    font-family: Georgia, serif;
+    font-size: 28px;
+    margin: 0 0 8px;
+}
+
+.admin-welcome p {
+    color: var(--admin-muted);
+    font-size: 12px;
+    margin: 0;
+}
+
+.admin-primary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 13px 19px;
+    border: none;
+    border-radius: 11px;
+    background: var(--admin-sidebar);
+    color: white;
+    font-weight: bold;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.admin-primary-button:hover {
+    background: #513944;
+}
+
+/* =========================================
+   TARJETAS DE INDICADORES
+========================================= */
+
+.admin-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 13px;
+    margin-bottom: 18px;
+}
+
+.admin-stat-card {
+    min-height: 110px;
+    background: white;
+    border: 1px solid var(--admin-border);
+    border-radius: 12px;
+    padding: 20px 17px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.stat-icon {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+}
+
+.stat-icon.pink {
+    background: var(--admin-pink);
+}
+
+.stat-icon.yellow {
+    background: var(--admin-yellow);
+}
+
+.stat-icon.green {
+    background: var(--admin-green);
+}
+
+.stat-icon.gray {
+    background: #f0ebee;
+}
+
+.stat-info small {
+    display: block;
+    color: var(--admin-muted);
+    font-size: 10px;
+    margin-bottom: 7px;
+}
+
+.stat-info strong {
+    display: block;
+    font-size: 25px;
+    margin-bottom: 5px;
+}
+
+.stat-info span {
+    color: var(--admin-muted);
+    font-size: 9px;
+}
+
+/* =========================================
+   TARJETAS Y SECCIONES
+========================================= */
+
+.admin-card {
+    background: white;
+    border: 1px solid var(--admin-border);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.admin-card-header {
+    padding: 19px 20px;
+    border-bottom: 1px solid var(--admin-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+}
+
+.admin-card-header h3 {
+    margin: 0 0 6px;
+    font-size: 14px;
+    font-weight: normal;
+}
+
+.admin-card-header p {
+    color: var(--admin-muted);
+    font-size: 10px;
+    margin: 0;
+}
+
+.admin-card-header a {
+    color: #a85d76;
+    font-size: 10px;
+    font-weight: bold;
+}
+
+.admin-card-body {
+    padding: 17px 20px;
+}
+
+/* =========================================
+   DISTRIBUCION DE CONTENIDO
+========================================= */
+
+.admin-dashboard-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr);
+    gap: 15px;
+    margin-bottom: 15px;
+}
+
+.admin-dashboard-column {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* =========================================
+   PROXIMAS RESERVAS
+========================================= */
+
+.appointment-row {
+    display: grid;
+    grid-template-columns: 43px 3px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 0;
+    border-bottom: 1px solid #f0e9ec;
+}
+
+.appointment-row:last-child {
+    border-bottom: none;
+}
+
+.appointment-time {
+    color: var(--admin-muted);
+    font-size: 10px;
+}
+
+.appointment-indicator {
+    width: 3px;
+    height: 31px;
+    border-radius: 5px;
+    background: var(--admin-primary);
+}
+
+.appointment-details strong {
+    display: block;
+    font-size: 10px;
+    margin-bottom: 6px;
+}
+
+.appointment-details small {
+    font-size: 9px;
+    color: var(--admin-muted);
+}
+
+.status-badge {
+    display: inline-block;
+    padding: 7px 10px;
+    border-radius: 20px;
+    font-size: 9px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.status-confirmed {
+    color: var(--admin-green-text);
+    background: var(--admin-green);
+}
+
+.status-pending {
+    color: var(--admin-yellow-text);
+    background: var(--admin-yellow);
+}
+
+.status-rejected {
+    color: #a34c65;
+    background: var(--admin-pink);
+}
+
+/* =========================================
+   ACCIONES PRIORITARIAS
+========================================= */
+
+.priority-row {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 12px 0;
+    border-bottom: 1px solid #f0e9ec;
+}
+
+.priority-row:last-child {
+    border-bottom: none;
+}
+
+.priority-icon {
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 10px;
+    font-size: 16px;
+}
+
+.priority-info {
+    flex: 1;
+}
+
+.priority-info strong {
+    display: block;
+    font-size: 10px;
+    margin-bottom: 5px;
+}
+
+.priority-info small {
+    color: var(--admin-muted);
+    font-size: 9px;
+}
+
+/* =========================================
+   VISTA SEMANAL
+========================================= */
+
+.weekly-chart {
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-end;
+    height: 150px;
+    gap: 13px;
+    padding: 5px 10px 0;
+}
+
+.weekly-item {
+    flex: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 7px;
+}
+
+.weekly-bar {
+    width: 24px;
+    max-width: 100%;
+    min-height: 5px;
+    border-radius: 6px;
+    background: #f1ebef;
+}
+
+.weekly-bar.has-data {
+    background: var(--admin-primary);
+}
+
+.weekly-item small {
+    font-size: 9px;
+    color: var(--admin-muted);
+}
+
+.weekly-item strong {
+    font-size: 10px;
+}
+
+/* =========================================
+   NOTIFICACIONES
+========================================= */
+
+.notification-row {
+    display: flex;
+    gap: 10px;
+    padding: 12px 0;
+    border-bottom: 1px solid #f0e9ec;
+}
+
+.notification-row:last-child {
+    border-bottom: none;
+}
+
+.notification-icon {
+    width: 35px;
+    height: 35px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: var(--admin-green);
+}
+
+.notification-info strong {
+    display: block;
+    font-size: 10px;
+    margin-bottom: 5px;
+}
+
+.notification-info small {
+    color: var(--admin-muted);
+    font-size: 9px;
+    line-height: 1.5;
+}
+
+/* =========================================
+   TABLAS
+========================================= */
+
+.admin-table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 620px;
+}
+
+.admin-table th {
+    padding: 13px;
+    text-align: left;
+    background: #faf5f7;
+    color: #764355;
+    font-size: 10px;
+}
+
+.admin-table td {
+    padding: 13px;
+    border-bottom: 1px solid #f0e9ec;
+    font-size: 11px;
+}
+
+.admin-table tr:last-child td {
+    border-bottom: none;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 1100px) {
+    .admin-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .admin-dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 700px) {
+    .admin-layout {
+        display: block;
+    }
+
+    .admin-sidebar {
+        width: 100%;
+        min-width: 0;
+        min-height: auto;
+        padding: 12px;
+    }
+
+    .sidebar-logo,
+    .sidebar-business,
+    .sidebar-bottom {
+        display: none;
+    }
+
+    .sidebar-nav {
+        flex-direction: row;
+        overflow-x: auto;
+        gap: 5px;
+    }
+
+    .sidebar-link {
+        white-space: nowrap;
+        min-height: 39px;
+        padding: 0 10px;
+    }
+
+    .admin-topbar {
+        height: auto;
+        padding: 15px;
+    }
+
+    .admin-content {
+        padding: 17px;
+    }
+
+    .admin-welcome {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .admin-stats {
+        gap: 9px;
+    }
+
+    .admin-stat-card {
+        padding: 13px 10px;
+        min-height: 95px;
+        gap: 9px;
+    }
+
+    .stat-icon {
+        width: 34px;
+        height: 34px;
+        font-size: 15px;
+    }
+
+    .stat-info strong {
+        font-size: 21px;
+    }
+
+    .appointment-row {
+        grid-template-columns: 36px 3px minmax(0, 1fr);
+    }
+
+    .appointment-row .status-badge {
+        grid-column: 3;
+        justify-self: start;
+    }
+}
+
+@media (max-width: 400px) {
+    .admin-stats {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =========================================
+   AGENDA RG BEAUTY
+========================================= */
+
+.agenda-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 16px;
+}
+
+.agenda-toolbar select,
+.agenda-toolbar input {
+    min-width: 130px;
+    max-width: 210px;
+    height: 39px;
+    padding: 0 12px;
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+    background: white;
+    color: var(--admin-text);
+    font-size: 11px;
+}
+
+.agenda-toolbar input[type="search"] {
+    flex: 1;
+    min-width: 180px;
+}
+
+.agenda-tabs {
+    display: flex;
+    background: white;
+    border: 1px solid var(--admin-border);
+    border-radius: 9px;
+    padding: 3px;
+}
+
+.agenda-tabs button {
+    padding: 9px 15px;
+    border: none;
+    background: transparent;
+    color: var(--admin-muted);
+    cursor: pointer;
+    border-radius: 7px;
+    font-size: 11px;
+}
+
+.agenda-tabs button.selected,
+.agenda-tabs button:hover {
+    background: var(--admin-sidebar);
+    color: white;
+}
+
+.agenda-content-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(260px, 0.75fr);
+    gap: 14px;
+}
+
+.agenda-calendar {
+    min-height: 450px;
+}
+
+.agenda-date-header {
+    padding: 19px;
+    border-bottom: 1px solid var(--admin-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 25px;
+    text-align: center;
+}
+
+.agenda-date-header strong,
+.agenda-date-header small {
+    display: block;
+}
+
+.agenda-date-header strong {
+    font-size: 14px;
+    margin-bottom: 6px;
+}
+
+.agenda-date-header small {
+    color: var(--admin-muted);
+    font-size: 10px;
+    margin-top: 4px;
+}
+
+.agenda-arrow {
+    font-size: 26px;
+    color: var(--admin-sidebar);
+    padding: 5px;
+}
+
+.agenda-list {
+    padding: 9px;
+}
+
+.agenda-appointment-link {
+    display: block;
+    color: inherit;
+    margin-bottom: 8px;
+    border: 1px solid transparent;
+    border-radius: 10px;
+}
+
+.agenda-appointment-link:hover,
+.agenda-appointment-link.appointment-selected {
+    border-color: var(--admin-primary);
+    background: #fff8fa;
+}
+
+.agenda-appointment {
+    display: grid;
+    grid-template-columns: 80px 3px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    min-height: 74px;
+    padding: 12px;
+}
+
+.agenda-appointment-time small,
+.agenda-appointment-time strong {
+    display: block;
+}
+
+.agenda-appointment-time small {
+    color: var(--admin-muted);
+    font-size: 10px;
+    margin-bottom: 6px;
+}
+
+.agenda-appointment-time strong {
+    font-size: 14px;
+}
+
+.agenda-appointment-indicator {
+    height: 34px;
+    background: var(--admin-primary);
+    border-radius: 5px;
+}
+
+.agenda-appointment-info strong {
+    display: block;
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+.agenda-appointment-info small {
+    color: var(--admin-muted);
+    font-size: 10px;
+}
+
+.agenda-detail {
+    align-self: start;
+    padding: 19px;
+}
+
+.agenda-detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.agenda-client-avatar {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: var(--admin-pink);
+    color: #a65b75;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.agenda-detail-title {
+    padding: 17px 0;
+    border-bottom: 1px solid var(--admin-border);
+}
+
+.agenda-detail-title h2 {
+    font-family: Georgia, serif;
+    font-size: 21px;
+    margin: 0 0 8px;
+}
+
+.agenda-detail-title small {
+    font-size: 10px;
+    color: var(--admin-muted);
+}
+
+.agenda-detail-data {
+    padding: 12px 0;
+}
+
+.agenda-detail-data div {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 13px;
+    padding: 11px 0;
+}
+
+.agenda-detail-data span {
+    color: var(--admin-muted);
+    font-size: 11px;
+}
+
+.agenda-detail-data strong {
+    text-align: right;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+    max-width: 60%;
+}
+
+.agenda-detail-actions {
+    border-top: 1px solid var(--admin-border);
+    padding-top: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.agenda-detail-actions form {
+    width: 100%;
+}
+
+.agenda-detail-actions button {
+    width: 100%;
+    min-height: 42px;
+    border-radius: 9px;
+    border: none;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.agenda-action-confirm {
+    background: var(--admin-sidebar);
+    color: white;
+}
+
+.agenda-action-reject {
+    background: var(--admin-pink);
+    color: #a34c65;
+}
+
+.agenda-message {
+    padding: 12px 15px;
+    margin-bottom: 14px;
+    background: var(--admin-green);
+    color: var(--admin-green-text);
+    border-radius: 8px;
+    font-size: 12px;
+}
+
+.agenda-empty {
+    padding: 65px 15px;
+    text-align: center;
+    color: var(--admin-muted);
+}
+
+.agenda-empty span {
+    display: block;
+    font-size: 30px;
+    margin-bottom: 12px;
+}
+
+.agenda-empty h3 {
+    font-size: 15px;
+    color: var(--admin-text);
+}
+
+.agenda-empty p {
+    font-size: 11px;
+}
+
+@media (max-width: 950px) {
+    .agenda-content-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .agenda-toolbar {
+        align-items: stretch;
+    }
+}
+
+@media (max-width: 600px) {
+    .agenda-appointment {
+        grid-template-columns: 55px 3px minmax(0, 1fr);
+        gap: 9px;
+    }
+
+    .agenda-appointment .status-badge {
+        grid-column: 3;
+        justify-self: start;
+    }
+
+    .agenda-date-header {
+        gap: 12px;
+    }
+
+    .agenda-toolbar select,
+    .agenda-toolbar input {
+        flex: 1;
+        max-width: none;
+    }
+}
+
+/* =========================================
+   CLIENTES RG BEAUTY
+========================================= */
+
+.clientes-filtros {
+    margin-bottom: 17px;
+}
+
+.clientes-search-form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.clientes-search-form input,
+.clientes-search-form select {
+    height: 42px;
+    padding: 0 13px;
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+    background: white;
+    color: var(--admin-text);
+    font-size: 11px;
+}
+
+.clientes-search-form input {
+    flex: 1;
+    min-width: 220px;
+}
+
+.clientes-search-form select {
+    min-width: 150px;
+}
+
+.clientes-clear {
+    color: var(--admin-muted);
+    font-size: 11px;
+    padding: 10px;
+}
+
+.clientes-clear:hover {
+    color: var(--admin-primary);
+}
+
+.clientes-tabla {
+    margin-bottom: 20px;
+}
+
+.clientes-tabla .admin-table {
+    min-width: 800px;
+}
+
+.clientes-tabla .admin-table td {
+    vertical-align: middle;
+}
+
+.clientes-tabla .admin-table td strong {
+    color: var(--admin-text);
+}
+
+.clientes-empty {
+    text-align: center !important;
+    padding: 35px !important;
+    color: var(--admin-muted);
+}
+
+@media (max-width: 600px) {
+
+    .clientes-search-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .clientes-search-form input,
+    .clientes-search-form select {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .clientes-search-form .admin-primary-button {
+        width: 100%;
+    }
+
+}
+
+/* =========================================
+   ABONOS RG BEAUTY
+========================================= */
+
+.abonos-configuracion,
+.abonos-filtros {
+    margin-bottom: 17px;
+}
+
+.abonos-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px;
+    margin-bottom: 17px;
+}
+
+.abonos-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 17px;
+}
+
+.abonos-field:last-child {
+    margin-bottom: 20px;
+}
+
+.abonos-field label {
+    font-size: 11px;
+    font-weight: bold;
+    color: var(--admin-text);
+}
+
+.abonos-field input,
+.abonos-field textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+    background: white;
+    color: var(--admin-text);
+    font-family: inherit;
+    font-size: 12px;
+    outline: none;
+}
+
+.abonos-field input:focus,
+.abonos-field textarea:focus {
+    border-color: var(--admin-primary);
+    box-shadow: 0 0 0 2px #c9819520;
+}
+
+.abonos-field textarea {
+    resize: vertical;
+    min-height: 95px;
+}
+
+.abonos-search-form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.abonos-search-form input,
+.abonos-search-form select {
+    height: 42px;
+    padding: 0 13px;
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+    background: white;
+    color: var(--admin-text);
+    font-size: 11px;
+}
+
+.abonos-search-form input {
+    flex: 1;
+    min-width: 220px;
+}
+
+.abonos-search-form select {
+    min-width: 165px;
+}
+
+.abonos-tabla {
+    margin-bottom: 20px;
+}
+
+.abonos-tabla .admin-table {
+    min-width: 850px;
+}
+
+.abonos-tabla .admin-table td small {
+    display: inline-block;
+    color: var(--admin-muted);
+    margin-top: 5px;
+    font-size: 9px;
+}
+
+@media (max-width: 650px) {
+
+    .abonos-form-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+
+    .abonos-search-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .abonos-search-form input,
+    .abonos-search-form select {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .abonos-search-form button {
+        width: 100%;
+    }
+
+}
+
+/* =========================================
+   NOTIFICACIONES RG BEAUTY
+========================================= */
+
+.notificaciones-filtros {
+    margin-bottom: 17px;
+}
+
+.notificaciones-search-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.notificaciones-search-form input,
+.notificaciones-search-form select {
+    height: 42px;
+    padding: 0 13px;
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+    background: white;
+    color: var(--admin-text);
+    font-size: 11px;
+}
+
+.notificaciones-search-form input {
+    flex: 1;
+    min-width: 220px;
+}
+
+.notificaciones-search-form select {
+    min-width: 175px;
+}
+
+.notificaciones-listado {
+    margin-bottom: 20px;
+}
+
+.notification-admin-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 17px 0;
+    border-bottom: 1px solid #f0e9ec;
+}
+
+.notification-admin-row:last-child {
+    border-bottom: none;
+}
+
+.notification-admin-icon {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    font-weight: bold;
+}
+
+.notification-admin-icon.pending {
+    background: var(--admin-yellow);
+    color: var(--admin-yellow-text);
+}
+
+.notification-admin-icon.confirmed {
+    background: var(--admin-green);
+    color: var(--admin-green-text);
+}
+
+.notification-admin-icon.rejected {
+    background: var(--admin-pink);
+    color: #a34c65;
+}
+
+.notification-admin-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.notification-admin-info strong {
+    display: block;
+    color: var(--admin-text);
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+.notification-admin-info p {
+    margin: 0 0 7px;
+    color: var(--admin-muted);
+    font-size: 11px;
+}
+
+.notification-admin-info small {
+    display: block;
+    color: var(--admin-muted);
+    font-size: 9px;
+    margin-top: 4px;
+}
+
+.notification-admin-action {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 9px;
+    flex-shrink: 0;
+}
+
+.notification-admin-action a {
+    color: #a85d76;
+    font-size: 10px;
+    font-weight: bold;
+}
+
+.notification-admin-action a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 650px) {
+
+    .notificaciones-search-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .notificaciones-search-form input,
+    .notificaciones-search-form select {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .notificaciones-search-form button {
+        width: 100%;
+    }
+
+    .notification-admin-row {
+        align-items: flex-start;
+        flex-wrap: wrap;
+    }
+
+    .notification-admin-info {
+        flex-basis: calc(100% - 60px);
+    }
+
+    .notification-admin-action {
+        width: 100%;
+        margin-left: 56px;
+        align-items: flex-start;
+    }
+
+}
+
+/* ==========================================
+   GESTIÓN DE SERVICIOS
+========================================== */
+
+.servicios-search-form {
+    display: grid;
+    grid-template-columns: minmax(180px, 1fr) 190px auto auto;
+    gap: 12px;
+    align-items: center;
+}
+
+.servicios-search-form input,
+.servicios-search-form select {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 13px;
+    border: 1px solid #eadde2;
+    border-radius: 9px;
+    background: #fff;
+    font: inherit;
+    color: #30232a;
+}
+
+.servicios-search-form input:focus,
+.servicios-search-form select:focus {
+    outline: none;
+    border-color: #c98195;
+    box-shadow: 0 0 0 3px rgba(201, 129, 149, .12);
+}
+
+.servicio-info-cell {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 190px;
+}
+
+.servicio-info-cell strong,
+.servicio-info-cell small {
+    display: block;
+}
+
+.servicio-info-cell small {
+    margin-top: 5px;
+    color: #827983;
+    font-size: 12px;
+}
+
+.servicio-thumbnail {
+    width: 52px;
+    height: 52px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 1px solid #eadde2;
+}
+
+.servicio-thumbnail-placeholder {
+    width: 52px;
+    height: 52px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    color: #fff;
+    background: #523943;
+    font-weight: 700;
+}
+
+.servicio-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.servicio-edit-button,
+.servicio-toggle-button,
+.servicio-cancel-button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 35px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.servicio-edit-button {
+    color: #754557;
+    background: #f8edf1;
+    border: 1px solid #ead5de;
+}
+
+.servicio-toggle-button {
+    color: #6d3949;
+    background: #fff;
+    border: 1px solid #ead5de;
+}
+
+.servicio-edit-button:hover,
+.servicio-toggle-button:hover {
+    background: #f3e3e9;
+}
+
+.servicio-actions form {
+    margin: 0;
+}
+
+
+/* ==========================================
+   FORMULARIO DE SERVICIOS
+========================================== */
+
+.servicio-form {
+    width: 100%;
+}
+
+.servicio-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.servicio-form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.servicio-form-field > label {
+    color: #30232a;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.servicio-form-field input:not([type="checkbox"]),
+.servicio-form-field select,
+.servicio-form-field textarea {
+    width: 100%;
+    min-height: 45px;
+    padding: 11px 13px;
+    color: #30232a;
+    background: #fff;
+    border: 1px solid #eadde2;
+    border-radius: 9px;
+    font: inherit;
+    box-sizing: border-box;
+}
+
+.servicio-form-field input:focus,
+.servicio-form-field select:focus,
+.servicio-form-field textarea:focus {
+    outline: none;
+    border-color: #c98195;
+    box-shadow: 0 0 0 3px rgba(201, 129, 149, .12);
+}
+
+.servicio-checkbox-label {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    min-height: 45px;
+    cursor: pointer;
+}
+
+.servicio-checkbox-label input {
+    width: 18px;
+    height: 18px;
+    accent-color: #c98195;
+}
+
+.servicio-help-text {
+    color: #827983;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.servicio-field-error {
+    color: #a33;
+    font-size: 12px;
+}
+
+.servicio-form-errors {
+    margin-bottom: 20px;
+    padding: 12px 15px;
+    color: #8e3045;
+    background: #fff0f2;
+    border-radius: 9px;
+}
+
+.servicio-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    margin-top: 28px;
+    padding-top: 22px;
+    border-top: 1px solid #eadde2;
+}
+
+.servicio-cancel-button {
+    color: #523943;
+    background: #fff;
+    border: 1px solid #eadde2;
+}
+
+.servicio-cancel-button:hover {
+    background: #f8f5f6;
+}
+
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 900px) {
+    .servicios-search-form {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 640px) {
+    .servicio-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .servicios-search-form {
+        grid-template-columns: 1fr;
+    }
+
+    .servicio-form-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .servicio-form-actions a,
+    .servicio-form-actions button {
+        width: 100%;
+        text-align: center;
+    }
+}
+
+
+/* ==========================================
+   NAVEGACIÓN INTERNA DE SERVICIOS Y HORARIOS
+========================================== */
+
+.horarios-tabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid #eadde2;
+    padding-bottom: 12px;
+}
+
+.horarios-tabs a {
+    padding: 10px 17px;
+    color: #827983;
+    text-decoration: none;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.horarios-tabs a:hover {
+    background: #f8edf1;
+    color: #754557;
+}
+
+.horarios-tabs a.active {
+    color: #fff;
+    background: #523943;
+}
+
+
+/* ==========================================
+   FILTROS DE HORARIOS
+========================================== */
+
+.horarios-filter-form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.horarios-filter-form select {
+    width: min(100%, 320px);
+    min-height: 44px;
+    padding: 10px 13px;
+    color: #30232a;
+    background: #fff;
+    border: 1px solid #eadde2;
+    border-radius: 9px;
+    font: inherit;
+}
+
+.horarios-filter-form select:focus {
+    outline: none;
+    border-color: #c98195;
+    box-shadow: 0 0 0 3px rgba(201, 129, 149, .12);
+}
+
+
+/* ==========================================
+   TABLA DE HORARIOS
+========================================== */
+
+.horarios-tabla .admin-table td {
+    vertical-align: middle;
+}
+
+
+/* ==========================================
+   RESPONSIVE
+========================================== */
+
+@media (max-width: 640px) {
+
+    .horarios-tabs {
+        overflow-x: auto;
+    }
+
+    .horarios-tabs a {
+        white-space: nowrap;
+    }
+
+    .horarios-filter-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .horarios-filter-form select,
+    .horarios-filter-form button,
+    .horarios-filter-form a {
+        width: 100%;
+        text-align: center;
+    }
+}

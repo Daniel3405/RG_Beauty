@@ -1,0 +1,371 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>RG Beauty | Notificaciones</title>
+
+    <link rel="stylesheet"
+          href="{% static 'inicio/css/administracion.css' %}">
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <!-- MENU LATERAL -->
+    <aside class="admin-sidebar">
+
+        <div class="sidebar-logo">
+            <div class="logo-circle">RG</div>
+        </div>
+
+        <div class="sidebar-business">
+            <div class="sidebar-business-icon">RG</div>
+            <div>
+                <strong>RG Beauty Spa</strong>
+                <small>Administración</small>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+
+            <a href="{% url 'panel_administracion' %}"
+               class="sidebar-link">
+                <span class="sidebar-icon">▦</span>
+                Resumen
+            </a>
+
+            <a href="{% url 'gestion_reservas' %}"
+               class="sidebar-link">
+                <span class="sidebar-icon">▦</span>
+                Agenda
+            </a>
+
+            <a href="{% url 'gestion_clientes' %}"
+               class="sidebar-link">
+                <span class="sidebar-icon">♧</span>
+                Clientes
+            </a>
+
+            <a href="{% url 'gestion_abonos' %}"
+               class="sidebar-link">
+                <span class="sidebar-icon">▤</span>
+                Abonos
+            </a>
+
+            <a href="{% url 'gestion_notificaciones' %}"
+               class="sidebar-link active">
+                <span class="sidebar-icon">♧</span>
+                Notificaciones
+            </a>
+
+            <a href="{% url 'gestion_servicios' %}"
+                class="sidebar-link">
+             <span class="sidebar-icon">⚙</span>
+                Servicios y horarios
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="sidebar-profile">
+                <div class="profile-circle">RG</div>
+
+                <div>
+                    <strong>{{ user.first_name|default:user.username }}</strong>
+                    <small>Administradora</small>
+                </div>
+            </div>
+
+            <form method="POST" action="{% url 'cerrar_sesion' %}">
+                {% csrf_token %}
+
+                <div class="sidebar-logout">
+                    <span>↪</span>
+                    <button type="submit">Cerrar sesión</button>
+                </div>
+            </form>
+
+        </div>
+
+    </aside>
+
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <section class="admin-main">
+
+        <header class="admin-topbar">
+
+            <div class="topbar-title">
+                <small>Panel administrativo</small>
+                <h1>Notificaciones</h1>
+            </div>
+
+            <div class="topbar-actions">
+                <span class="demo-label">RG BEAUTY SPA</span>
+                <div class="admin-avatar">RG</div>
+            </div>
+
+        </header>
+
+
+        <main class="admin-content">
+
+            <!-- TITULO -->
+            <section class="admin-welcome">
+
+                <div>
+                    <h2>Centro de notificaciones</h2>
+
+                    <p>
+                        Consulta la actividad y los estados de las reservas.
+                    </p>
+                </div>
+
+            </section>
+
+
+            <!-- INDICADORES -->
+            <section class="admin-stats">
+
+                <article class="admin-stat-card">
+
+                    <div class="stat-icon yellow">◷</div>
+
+                    <div class="stat-info">
+                        <small>Reservas pendientes</small>
+                        <strong>{{ pendientes }}</strong>
+                        <span>Requieren revisión</span>
+                    </div>
+
+                </article>
+
+
+                <article class="admin-stat-card">
+
+                    <div class="stat-icon green">✓</div>
+
+                    <div class="stat-info">
+                        <small>Reservas confirmadas</small>
+                        <strong>{{ confirmadas }}</strong>
+                        <span>Citas confirmadas</span>
+                    </div>
+
+                </article>
+
+
+                <article class="admin-stat-card">
+
+                    <div class="stat-icon pink">×</div>
+
+                    <div class="stat-info">
+                        <small>Reservas rechazadas</small>
+                        <strong>{{ rechazadas }}</strong>
+                        <span>Citas rechazadas</span>
+                    </div>
+
+                </article>
+
+            </section>
+
+
+            <!-- FILTROS -->
+            <section class="admin-card notificaciones-filtros">
+
+                <div class="admin-card-header">
+
+                    <div>
+                        <h3>Buscar actividad</h3>
+                        <p>Filtra las notificaciones por cliente o estado.</p>
+                    </div>
+
+                </div>
+
+                <div class="admin-card-body">
+
+                    <form method="GET" class="notificaciones-search-form">
+
+                        <input
+                            type="search"
+                            name="q"
+                            value="{{ busqueda }}"
+                            placeholder="Buscar por cliente, correo o servicio..."
+                        >
+
+                        <select name="estado">
+
+                            <option value="">Todos los estados</option>
+
+                            {% for codigo, nombre in estados %}
+
+                                <option value="{{ codigo }}"
+                                    {% if estado_seleccionado == codigo %}selected{% endif %}>
+                                    {{ nombre }}
+                                </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                        <button type="submit" class="admin-primary-button">
+                            Buscar
+                        </button>
+
+                        <a href="{% url 'gestion_notificaciones' %}"
+                           class="clientes-clear">
+                            Limpiar
+                        </a>
+
+                    </form>
+
+                </div>
+
+            </section>
+
+
+            <!-- LISTADO DE NOTIFICACIONES -->
+            <section class="admin-card notificaciones-listado">
+
+                <div class="admin-card-header">
+
+                    <div>
+                        <h3>Actividad reciente</h3>
+
+                        <p>
+                            {{ total_notificaciones }} reservas encontradas.
+                        </p>
+                    </div>
+
+                </div>
+
+
+                <div class="admin-card-body">
+
+                    {% for reserva in reservas %}
+
+                        <article class="notification-admin-row">
+
+                            {% if reserva.estado == "pendiente" %}
+
+                                <div class="notification-admin-icon pending">
+                                    ◷
+                                </div>
+
+                            {% elif reserva.estado == "confirmada" %}
+
+                                <div class="notification-admin-icon confirmed">
+                                    ✓
+                                </div>
+
+                            {% else %}
+
+                                <div class="notification-admin-icon rejected">
+                                    ×
+                                </div>
+
+                            {% endif %}
+
+
+                            <div class="notification-admin-info">
+
+                                {% if reserva.estado == "pendiente" %}
+
+                                    <strong>Nueva reserva pendiente de revisión</strong>
+
+                                    <p>
+                                        {{ reserva.cliente }} solicitó
+                                        {{ reserva.servicio }}.
+                                    </p>
+
+                                {% elif reserva.estado == "confirmada" %}
+
+                                    <strong>Reserva confirmada</strong>
+
+                                    <p>
+                                        La reserva de {{ reserva.cliente }}
+                                        fue confirmada.
+                                    </p>
+
+                                {% else %}
+
+                                    <strong>Reserva rechazada</strong>
+
+                                    <p>
+                                        La reserva de {{ reserva.cliente }}
+                                        fue rechazada.
+                                    </p>
+
+                                {% endif %}
+
+                                <small>
+                                    Reserva #{{ reserva.id }}
+                                    · {{ reserva.fecha|date:"d/m/Y" }}
+                                    · {{ reserva.hora|time:"H:i" }}
+                                </small>
+
+                                <small>
+                                    Registrada el
+                                    {{ reserva.fecha_creacion|date:"d/m/Y H:i" }}
+                                </small>
+
+                            </div>
+
+
+                            <div class="notification-admin-action">
+
+                                {% if reserva.estado == "pendiente" %}
+
+                                    <span class="status-badge status-pending">
+                                        Pendiente
+                                    </span>
+
+                                {% elif reserva.estado == "confirmada" %}
+
+                                    <span class="status-badge status-confirmed">
+                                        Confirmada
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="status-badge status-rejected">
+                                        Rechazada
+                                    </span>
+
+                                {% endif %}
+
+                                <a href="{% url 'gestion_reservas' %}?fecha={{ reserva.fecha|date:'Y-m-d' }}&seleccion={{ reserva.id }}">
+                                    Ver reserva →
+                                </a>
+
+                            </div>
+
+                        </article>
+
+                    {% empty %}
+
+                        <div class="agenda-empty">
+                            <span>♧</span>
+                            <h3>No hay notificaciones</h3>
+                            <p>No se encontraron reservas con los filtros seleccionados.</p>
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </section>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,107 @@
+.account-page { background: #fbfaf7; }
+.account-page .navbar { background: #fff; }
+.account-hero {
+  height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 max(32px, calc((100vw - 1160px) / 2));
+  background: #fff;
+  border-bottom: 1px solid #eee7df;
+}
+.account-kicker { margin-bottom: 10px; color: #b14f78; font-size: 10px; font-weight: 800; letter-spacing: .18em; }
+.account-hero h1 { margin: 0 0 5px; font: 400 34px/1 DM Serif Display, Georgia, serif; }
+.account-hero > div > p:last-child { color: #777080; font-size: 12px; }
+.account-profile { display: flex; align-items: center; gap: 10px; }
+.profile-avatar { width: 42px; height: 42px; display: grid; place-items: center; color: #fff; background: #d58aa1; border-radius: 50%; font-size: 11px; font-weight: 800; }
+.account-profile strong, .account-profile small { display: block; }
+.account-profile strong { font-size: 12px; }
+.account-profile small { margin-top: 2px; color: #777080; font-size: 9px; }
+.account-layout {
+  max-width: 1160px;
+  min-height: 500px;
+  display: grid;
+  grid-template-columns: 220px minmax(0, 620px);
+  gap: 64px;
+  margin: 0 auto;
+  padding: 44px 32px 80px;
+}
+.account-sidebar { display: flex; flex-direction: column; }
+.account-tab {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 14px;
+  color: #625b69;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  text-align: left;
+  font-size: 12px;
+  cursor: pointer;
+}
+.account-tab svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.account-tab.active { color: #49395e; background: #fff; box-shadow: 0 2px 12px #34252d08; }
+.account-panel { display: none; }
+.account-panel.active { display: block; }
+.panel-heading { height: 82px; display: flex; align-items: flex-start; justify-content: space-between; }
+.panel-heading h2, .details-card h2 { margin: 0 0 5px; font: 400 25px/1 DM Serif Display, Georgia, serif; }
+.panel-heading p { color: #777080; font-size: 11px; }
+.new-reservation { height: 34px; display: inline-flex; align-items: center; padding: 0 16px; color: #fff; background: #34283e; border-radius: 9px; font-size: 11px; font-weight: 700; }
+.account-tabs { height: 38px; display: flex; gap: 18px; border-bottom: 1px solid #eee4dc; }
+.account-tabs button { padding: 0 5px 13px; color: #777080; background: transparent; border: 0; border-bottom: 2px solid transparent; font-size: 10px; }
+.account-tabs button.active { color: #a43f69; border-bottom-color: #bd718f; }
+.reservation-list { display: grid; gap: 14px; padding-top: 14px; }
+.reservation-card { min-height: 122px; display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 16px; align-items: center; padding: 18px 20px; background: #fff; border: 1px solid #eadfd5; border-radius: 10px; }
+.reservation-date { width: 46px; height: 86px; display: grid; place-content: center; color: #fff; background: #34283e; border-radius: 7px; text-align: center; }
+.reservation-date strong { font: 400 23px/1 DM Serif Display, Georgia, serif; }
+.reservation-date small { margin-top: 4px; font-size: 7px; font-weight: 800; }
+.reservation-info h3 { margin: 5px 0 8px; font: 400 18px/1 DM Serif Display, Georgia, serif; }
+.reservation-info p { margin: 5px 0; color: #777080; font-size: 9px; }
+.reservation-info strong { margin-left: 4px; color: #3e7b62; }
+.reservation-status { display: inline-flex; align-items: center; gap: 5px; width: fit-content; height: 18px; padding: 0 7px; border-radius: 10px; font-size: 7px; }
+.reservation-status span { width: 5px; height: 5px; border-radius: 50%; }
+.reservation-status.confirmed { color: #4d6d84; background: #edf3f5; }
+.reservation-status.confirmed span { background: #56a0bb; }
+.reservation-status.pending { color: #876b3a; background: #fff3da; }
+.reservation-status.pending span { background: #e39d3d; }
+.reservation-status.cancelled { color: #a8444b; background: #fbe9ea; }
+.reservation-status.cancelled span { background: #a8444b; }
+.reservation-actions { display: grid; justify-items: end; gap: 8px; }
+.reservation-actions button, .reservation-actions a { min-width: 74px; height: 30px; display: inline-grid; place-items: center; padding: 0 10px; color: #3a3c78; background: #fff; border: 1px solid #eee7df; border-radius: 7px; font-size: 8px; }
+.reservation-actions a { color: #726600; background: #fffdf7; }
+.reservation-actions .cancel { color: #b33d47; border: 0; background: transparent; }
+.meta-icon { color: #777080; }
+.payment-list { display: grid; gap: 12px; }
+.payment-list article { min-height: 94px; display: flex; align-items: flex-start; justify-content: space-between; padding: 18px; background: #fff; border: 1px solid #eadfd5; border-radius: 10px; }
+.payment-list strong { font-size: 11px; }
+.payment-list p { margin: 7px 0 3px; color: #777080; font-size: 10px; }
+.payment-list small { color: #9a949e; font-size: 8px; }
+.payment-state { height: 18px; padding: 0 8px; border-radius: 10px; font-size: 7px; }
+.payment-state.verified { color: #39705b; background: #e6f2ed; }
+.payment-state.sent { color: #9a6a20; background: #fff4d8; }
+.details-card { min-height: 270px; margin-top: 14px; padding: 28px 26px; background: #fff; border: 1px solid #eadfd5; border-radius: 10px; }
+.details-icon { margin-bottom: 10px; color: #b14f78; }
+.details-icon svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.details-card dl { display: grid; grid-template-columns: 180px 1fr; row-gap: 12px; margin-top: 22px; font-size: 10px; }
+.details-card dt { color: #777080; }
+.details-card dd { margin: 0; color: #a43f69; font-weight: 700; text-align: right; }
+.details-note { margin-top: 18px; color: #777080; font-size: 9px; }
+.account-empty { padding: 28px 20px; color: #777080; background: #fff; border: 1px dashed #eadfd5; border-radius: 10px; font-size: 11px; text-align: center; }
+.details-card > p { color: #777080; font-size: 11px; line-height: 1.7; }
+@media (max-width: 900px) {
+  .account-layout { grid-template-columns: 180px minmax(0, 1fr); gap: 24px; }
+  .account-hero { padding-inline: 24px; }
+}
+@media (max-width: 680px) {
+  .account-page .nav-links { display: none; }
+  .account-hero { height: auto; min-height: 150px; padding: 28px 20px; }
+  .account-profile { display: none; }
+  .account-layout { grid-template-columns: 1fr; gap: 20px; padding: 24px 16px 60px; }
+  .account-sidebar { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .account-tab { height: 54px; justify-content: center; padding: 0 4px; }
+  .account-tab span { display: none; }
+  .reservation-card { grid-template-columns: 48px minmax(0, 1fr); }
+  .details-card dl { grid-template-columns: 120px 1fr; }
+}
