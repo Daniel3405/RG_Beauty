@@ -1,6 +1,8 @@
 
 from django import forms
-from .models import Servicio, HorarioAtencion
+from django.utils import timezone
+
+from .models import BloqueoHorario, Servicio, HorarioAtencion
 
 
 class ServicioForm(forms.ModelForm):
@@ -108,5 +110,112 @@ class HorarioAtencionForm(forms.ModelForm):
                     "hora_apertura",
                     "Este horario se cruza con otro bloque de atención.",
                 )
+
+        return datos
+
+
+class BloqueoHorarioForm(forms.ModelForm):
+    class Meta:
+        model = BloqueoHorario
+        fields = [
+            "fecha",
+            "todo_el_dia",
+            "hora_inicio",
+            "hora_fin",
+            "motivo",
+        ]
+        labels = {
+            "fecha": "Fecha",
+            "todo_el_dia": "Bloquear todo el día",
+            "hora_inicio": "Desde",
+            "hora_fin": "Hasta",
+            "motivo": "Motivo o nota",
+        }
+        widgets = {
+            "fecha": forms.DateInput(
+                format="%Y-%m-%d",
+                attrs={"type": "date"},
+            ),
+            "hora_inicio": forms.TimeInput(
+                format="%H:%M",
+                attrs={"type": "time"},
+            ),
+            "hora_fin": forms.TimeInput(
+                format="%H:%M",
+                attrs={"type": "time"},
+            ),
+            "motivo": forms.TextInput(attrs={
+                "placeholder": "Ej. Feriado o trámite personal",
+            }),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        fecha_minima = timezone.localdate()
+        if self.instance.pk and self.instance.fecha < fecha_minima:
+            fecha_minima = self.instance.fecha
+        self.fields["fecha"].widget.attrs["min"] = fecha_minima.isoformat()
+        self.fields["hora_inicio"].required = False
+        self.fields["hora_fin"].required = False
+
+    def clean(self):
+        datos = super().clean()
+        fecha = datos.get("fecha")
+        todo_el_dia = datos.get("todo_el_dia")
+        hora_inicio = datos.get("hora_inicio")
+        hora_fin = datos.get("hora_fin")
+
+        if fecha and fecha < timezone.localdate() and (
+            not self.instance.pk or fecha != self.instance.fecha
+        ):
+            self.add_error("fecha", "La fecha no puede estar en el pasado.")
+
+        if todo_el_dia:
+            datos["hora_inicio"] = None
+            datos["hora_fin"] = None
+        else:
+            if not hora_inicio:
+                self.add_error(
+                    "hora_inicio",
+                    "Indica la hora de inicio del bloqueo.",
+                )
+            if not hora_fin:
+                self.add_error(
+                    "hora_fin",
+                    "Indica la hora de término del bloqueo.",
+                )
+            if hora_inicio and hora_fin and hora_fin <= hora_inicio:
+                self.add_error(
+                    "hora_fin",
+                    "La hora de término debe ser posterior al inicio.",
+                )
+
+        if fecha and fecha >= timezone.localdate():
+            bloqueos = BloqueoHorario.objects.filter(fecha=fecha)
+
+            if self.instance.pk:
+                bloqueos = bloqueos.exclude(pk=self.instance.pk)
+
+            if todo_el_dia:
+                if bloqueos.exists():
+                    self.add_error(
+                        "fecha",
+                        "Ya existen bloqueos para esta fecha. Edítalos o elimínalos primero.",
+                    )
+            elif hora_inicio and hora_fin and hora_fin > hora_inicio:
+                hay_bloqueo_completo = bloqueos.filter(
+                    todo_el_dia=True
+                ).exists()
+                hay_cruce = bloqueos.filter(
+                    todo_el_dia=False,
+                    hora_inicio__lt=hora_fin,
+                    hora_fin__gt=hora_inicio,
+                ).exists()
+
+                if hay_bloqueo_completo or hay_cruce:
+                    self.add_error(
+                        "hora_inicio",
+                        "Este tramo se cruza con otro bloqueo de la fecha.",
+                    )
 
         return datos

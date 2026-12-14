@@ -12,6 +12,7 @@
 
     <link rel="stylesheet"
           href="{% static 'inicio/css/administracion.css' %}">
+    <script src="{% static 'inicio/js/validacionInline.js' %}" defer></script>
 </head>
 
 <body>
@@ -113,26 +114,6 @@
 
         <main class="admin-content">
 
-            <!-- TITULO -->
-            <section class="admin-welcome">
-
-                <div>
-                    <h2>Horarios de atención</h2>
-
-                    <p>
-                        Configura los días y bloques horarios
-                        disponibles para atender a los clientes.
-                    </p>
-                </div>
-
-                <a href="{% url 'crear_horario' %}"
-                   class="admin-primary-button">
-                    + Agregar horario
-                </a>
-
-            </section>
-
-
             <!-- NAVEGACION INTERNA -->
             <div class="horarios-tabs">
 
@@ -157,218 +138,124 @@
             {% endif %}
 
 
-            <!-- INDICADORES -->
-            <section class="admin-stats">
-
-                <article class="admin-stat-card">
-
-                    <div class="stat-icon pink">◷</div>
-
-                    <div class="stat-info">
-                        <small>Total de bloques</small>
-                        <strong>{{ total_horarios }}</strong>
-                        <span>Bloques registrados</span>
-                    </div>
-
-                </article>
-
-
-                <article class="admin-stat-card">
-
-                    <div class="stat-icon green">✓</div>
-
-                    <div class="stat-info">
-                        <small>Bloques activos</small>
-                        <strong>{{ horarios_activos }}</strong>
-                        <span>Disponibles para atención</span>
-                    </div>
-
-                </article>
-
-
-                <article class="admin-stat-card">
-
-                    <div class="stat-icon pink">○</div>
-
-                    <div class="stat-info">
-                        <small>Bloques inactivos</small>
-                        <strong>{{ horarios_inactivos }}</strong>
-                        <span>No disponibles para reservas</span>
-                    </div>
-
-                </article>
-
-            </section>
-
-
-            <!-- FILTROS -->
-            <section class="admin-card">
+            <section class="admin-card bloqueo-card">
 
                 <div class="admin-card-header">
                     <div>
-                        <h3>Filtrar horarios</h3>
-                        <p>Consulta los bloques por día de atención.</p>
-                    </div>
-                </div>
-
-                <div class="admin-card-body">
-
-                    <form method="GET" class="horarios-filter-form">
-
-                        <select name="dia">
-
-                            <option value="">Todos los días</option>
-
-                            {% for codigo, nombre in dias_semana %}
-
-                                <option value="{{ codigo }}"
-                                    {% if dia_seleccionado == codigo|stringformat:"s" %}selected{% endif %}>
-                                    {{ nombre }}
-                                </option>
-
-                            {% endfor %}
-
-                        </select>
-
-                        <button type="submit" class="admin-primary-button">
-                            Filtrar
-                        </button>
-
-                        <a href="{% url 'gestion_horarios' %}"
-                           class="clientes-clear">
-                            Limpiar
-                        </a>
-
-                    </form>
-
-                </div>
-
-            </section>
-
-
-            <!-- TABLA -->
-            <section class="admin-card horarios-tabla">
-
-                <div class="admin-card-header">
-                    <div>
-                        <h3>Bloques de atención</h3>
-
+                        <h3>{% if bloqueo_en_edicion %}Editar bloqueo{% else %}Bloquear fecha u horario{% endif %}</h3>
                         <p>
-                            {{ horarios|length }} horarios encontrados.
+                            Programa feriados, días libres o tramos en los que no recibirás reservas.
                         </p>
                     </div>
                 </div>
 
+                <div class="admin-card-body">
+                    <p class="bloqueo-nota">
+                        Los bloqueos impiden nuevas reservas; no modifican reservas ya existentes.
+                    </p>
+
+                    <form method="POST"
+                          action="{% url 'gestion_horarios' %}"
+                          class="servicio-form"
+                          data-inline-validation>
+                        {% csrf_token %}
+                        {% if bloqueo_en_edicion %}
+                            <input type="hidden" name="bloqueo_id" value="{{ bloqueo_en_edicion.id }}">
+                        {% endif %}
+
+                        <div class="bloqueo-form-grid">
+                            {% for field in form_bloqueo %}
+                                <div id="bloqueo-field-{{ field.name }}"
+                                     class="servicio-form-field{% if field.errors %} has-error{% endif %}">
+                                    {% if field.field.widget.input_type == "checkbox" %}
+                                        <label class="servicio-checkbox-label"
+                                               for="{{ field.id_for_label }}">
+                                            {{ field }}
+                                            {{ field.label }}
+                                        </label>
+                                    {% else %}
+                                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                        {{ field }}
+                                    {% endif %}
+
+                                    {% for error in field.errors %}
+                                        <span class="servicio-field-error" role="alert">{{ error }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="servicio-form-actions">
+                            {% if bloqueo_en_edicion %}
+                                <a href="{% url 'gestion_horarios' %}" class="servicio-cancel-button">
+                                    Cancelar edición
+                                </a>
+                            {% endif %}
+                            <button type="submit" class="admin-primary-button">
+                                {% if bloqueo_en_edicion %}Guardar cambios{% else %}Agregar bloqueo{% endif %}
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <section class="admin-card bloqueo-list-card">
+                <div class="admin-card-header">
+                    <div>
+                        <h3>Fechas y horarios bloqueados</h3>
+                        <p>{{ bloqueos_agenda|length }} bloqueos registrados.</p>
+                    </div>
+                </div>
 
                 <div class="admin-table-container">
-
                     <table class="admin-table">
-
                         <thead>
                             <tr>
-                                <th>Día</th>
-                                <th>Apertura</th>
-                                <th>Cierre</th>
-                                <th>Intervalo</th>
-                                <th>Estado</th>
+                                <th>Fecha</th>
+                                <th>Horario no disponible</th>
+                                <th>Motivo</th>
                                 <th>Acciones</th>
                             </tr>
                         </thead>
-
-
                         <tbody>
-
-                            {% for horario in horarios %}
-
+                            {% for bloqueo in bloqueos_agenda %}
                                 <tr>
-
+                                    <td>{{ bloqueo.fecha|date:"d/m/Y" }}</td>
                                     <td>
-                                        <strong>
-                                            {{ horario.get_dia_semana_display }}
-                                        </strong>
-                                    </td>
-
-                                    <td>
-                                        {{ horario.hora_apertura|time:"H:i" }}
-                                    </td>
-
-                                    <td>
-                                        {{ horario.hora_cierre|time:"H:i" }}
-                                    </td>
-
-                                    <td>
-                                        {{ horario.get_intervalo_minutos_display }}
-                                    </td>
-
-                                    <td>
-
-                                        {% if horario.activo %}
-
-                                            <span class="status-badge status-confirmed">
-                                                Activo
-                                            </span>
-
+                                        {% if bloqueo.todo_el_dia %}
+                                            Todo el día
                                         {% else %}
-
-                                            <span class="status-badge status-rejected">
-                                                Inactivo
-                                            </span>
-
+                                            {{ bloqueo.hora_inicio|time:"H:i" }} – {{ bloqueo.hora_fin|time:"H:i" }}
                                         {% endif %}
-
                                     </td>
-
+                                    <td>{{ bloqueo.motivo|default:"—" }}</td>
                                     <td>
-
                                         <div class="servicio-actions">
-
-                                            <a href="{% url 'editar_horario' horario.id %}"
+                                            <a href="{% url 'gestion_horarios' %}?editar_bloqueo={{ bloqueo.id }}"
                                                class="servicio-edit-button">
                                                 Editar
                                             </a>
-
-                                            <form
-                                                method="POST"
-                                                action="{% url 'cambiar_estado_horario' horario.id %}"
-                                                onsubmit="return confirm('¿Estás seguro de cambiar el estado de este horario?');">
-
+                                            <form method="POST"
+                                                  action="{% url 'eliminar_bloqueo_horario' bloqueo.id %}"
+                                                  onsubmit="return confirm('¿Eliminar este bloqueo de la agenda?');">
                                                 {% csrf_token %}
-
-                                                <button type="submit"
-                                                        class="servicio-toggle-button">
-
-                                                    {% if horario.activo %}
-                                                        Desactivar
-                                                    {% else %}
-                                                        Activar
-                                                    {% endif %}
-
+                                                <button type="submit" class="servicio-toggle-button">
+                                                    Eliminar
                                                 </button>
-
                                             </form>
-
                                         </div>
-
                                     </td>
-
                                 </tr>
-
                             {% empty %}
-
                                 <tr>
-                                    <td colspan="6" class="clientes-empty">
-                                        Todavía no hay horarios configurados.
+                                    <td colspan="4" class="clientes-empty">
+                                        No hay fechas ni horarios bloqueados.
                                     </td>
                                 </tr>
-
                             {% endfor %}
-
                         </tbody>
-
                     </table>
-
                 </div>
-
             </section>
 
         </main>
@@ -376,6 +263,32 @@
     </section>
 
 </div>
+
+<script>
+    const bloqueoTodoElDia = document.getElementById("id_todo_el_dia");
+    const camposHoraBloqueo = [
+        document.getElementById("id_hora_inicio"),
+        document.getElementById("id_hora_fin"),
+    ];
+
+    function actualizarCamposBloqueo() {
+        if (!bloqueoTodoElDia) return;
+
+        const bloquearDiaCompleto = bloqueoTodoElDia.checked;
+        ["hora_inicio", "hora_fin"].forEach((nombre, indice) => {
+            const campo = camposHoraBloqueo[indice];
+            const contenedor = document.getElementById(`bloqueo-field-${nombre}`);
+            campo.disabled = bloquearDiaCompleto;
+            campo.required = !bloquearDiaCompleto;
+            contenedor.hidden = bloquearDiaCompleto;
+        });
+    }
+
+    if (bloqueoTodoElDia) {
+        bloqueoTodoElDia.addEventListener("change", actualizarCamposBloqueo);
+        actualizarCamposBloqueo();
+    }
+</script>
 
 </body>
 </html>

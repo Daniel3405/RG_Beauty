@@ -164,3 +164,62 @@ class HorarioAtencion(models.Model):
             f"{self.hora_apertura.strftime('%H:%M')} - "
             f"{self.hora_cierre.strftime('%H:%M')}"
         )
+
+
+class BloqueoHorario(models.Model):
+    fecha = models.DateField(
+        db_index=True,
+        verbose_name="Fecha",
+    )
+    todo_el_dia = models.BooleanField(
+        default=False,
+        verbose_name="Bloquear todo el día",
+    )
+    hora_inicio = models.TimeField(
+        null=True,
+        blank=True,
+        verbose_name="Desde",
+    )
+    hora_fin = models.TimeField(
+        null=True,
+        blank=True,
+        verbose_name="Hasta",
+    )
+    motivo = models.CharField(
+        max_length=120,
+        blank=True,
+        verbose_name="Motivo",
+    )
+
+    class Meta:
+        ordering = ["fecha", "todo_el_dia", "hora_inicio"]
+        verbose_name = "Bloqueo de agenda"
+        verbose_name_plural = "Bloqueos de agenda"
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    models.Q(
+                        todo_el_dia=True,
+                        hora_inicio__isnull=True,
+                        hora_fin__isnull=True,
+                    )
+                    | models.Q(
+                        todo_el_dia=False,
+                        hora_inicio__isnull=False,
+                        hora_fin__isnull=False,
+                        hora_fin__gt=models.F("hora_inicio"),
+                    )
+                ),
+                name="bloqueo_horario_intervalo_valido",
+            )
+        ]
+
+    def __str__(self):
+        if self.todo_el_dia:
+            horario = "todo el día"
+        else:
+            horario = (
+                f"{self.hora_inicio.strftime('%H:%M')} - "
+                f"{self.hora_fin.strftime('%H:%M')}"
+            )
+        return f"{self.fecha:%d/%m/%Y} ({horario})"

@@ -13,8 +13,13 @@ from .models import (
     PerfilCliente,
     Servicio,
     HorarioAtencion,
+    BloqueoHorario,
 )
-from .admin_forms import ServicioForm, HorarioAtencionForm
+from .admin_forms import (
+    BloqueoHorarioForm,
+    HorarioAtencionForm,
+    ServicioForm,
+)
 from django.db.models import Count, IntegerField, OuterRef, Subquery, Value
 from django.db.models.functions import Coalesce
 
@@ -669,38 +674,42 @@ def gestion_horarios(request):
             "No tienes permisos para acceder a esta sección."
         )
 
-    horarios = HorarioAtencion.objects.all().order_by(
-        "dia_semana",
-        "hora_apertura",
-    )
+    bloqueo_en_edicion = None
+    if request.method == "POST":
+        bloqueo_id = request.POST.get("bloqueo_id", "").strip()
+        if bloqueo_id:
+            bloqueo_en_edicion = get_object_or_404(
+                BloqueoHorario,
+                pk=bloqueo_id,
+            )
 
-    dia = request.GET.get("dia", "").strip()
+        form_bloqueo = BloqueoHorarioForm(
+            request.POST,
+            instance=bloqueo_en_edicion,
+        )
 
-    if dia:
-        try:
-            dia_numero = int(dia)
-
-            if dia_numero not in dict(HorarioAtencion.DIAS_SEMANA):
-                dia = ""
-            else:
-                horarios = horarios.filter(
-                    dia_semana=dia_numero
-                )
-
-        except ValueError:
-            dia = ""
+        if form_bloqueo.is_valid():
+            bloqueo = form_bloqueo.save()
+            messages.success(
+                request,
+                f"Se guardó el bloqueo del {bloqueo.fecha:%d/%m/%Y}.",
+            )
+            return redirect("gestion_horarios")
+    else:
+        bloqueo_id = request.GET.get("editar_bloqueo", "").strip()
+        if bloqueo_id:
+            bloqueo_en_edicion = get_object_or_404(
+                BloqueoHorario,
+                pk=bloqueo_id,
+            )
+            form_bloqueo = BloqueoHorarioForm(instance=bloqueo_en_edicion)
+        else:
+            form_bloqueo = BloqueoHorarioForm()
 
     contexto = {
-        "horarios": horarios,
-        "dias_semana": HorarioAtencion.DIAS_SEMANA,
-        "dia_seleccionado": dia,
-        "total_horarios": HorarioAtencion.objects.count(),
-        "horarios_activos": HorarioAtencion.objects.filter(
-            activo=True
-        ).count(),
-        "horarios_inactivos": HorarioAtencion.objects.filter(
-            activo=False
-        ).count(),
+        "bloqueos_agenda": BloqueoHorario.objects.all(),
+        "form_bloqueo": form_bloqueo,
+        "bloqueo_en_edicion": bloqueo_en_edicion,
     }
 
     return render(
@@ -708,6 +717,20 @@ def gestion_horarios(request):
         "administracion/horarios.html",
         contexto,
     )
+
+
+@login_required(login_url="iniciar_sesion")
+@require_POST
+def eliminar_bloqueo_horario(request, bloqueo_id):
+    if not request.user.is_staff:
+        return HttpResponseForbidden(
+            "No tienes permisos para realizar esta acción."
+        )
+
+    bloqueo = get_object_or_404(BloqueoHorario, pk=bloqueo_id)
+    bloqueo.delete()
+    messages.success(request, "Se eliminó el bloqueo de la agenda.")
+    return redirect("gestion_horarios")
 
 
 @login_required(login_url="iniciar_sesion")

@@ -238,7 +238,7 @@
       background: var(--pink);
     }
     .calendar-legend .past i { background: #cfc9cd; }
-
+    .calendar-legend .unavailable i { background: #e2d6dc; }
     .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 24px; }
     .booking label.field { display: block; margin: 18px 0 6px; font-weight: 600; }
     .booking input.field-input {
@@ -276,6 +276,12 @@
     }
     .time-slot:hover,
     .time-slot.selected { color: #fff; background: var(--ink); border-color: var(--ink); }
+    .booking-availability {
+      margin: 18px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .booking-availability.error { color: #a34c65; }
 
     .booking .payment-note { margin-top: 24px; padding: 20px; background: #f6f0f3; border-radius: 14px; }
     .payment-note p { color: var(--muted); }
@@ -387,6 +393,7 @@
             <h3 id="asideServicio">Selecciona un servicio</h3>
             <p id="asideDuracion">Duración por confirmar</p>
             <p id="asidePrecio">—</p>
+            <div class="aside-row"><span>Abono (30%)</span><strong id="asideAbono">—</strong></div>
             <div class="aside-row"><span>Fecha</span><strong id="asideFecha">Por elegir</strong></div>
             <div class="aside-row"><span>Horario</span><strong id="asideHora">Por elegir</strong></div>
           </aside>
@@ -395,8 +402,7 @@
 
       <section class="wizard-panel" data-panel="2" hidden>
         <h2>02 Selecciona una fecha</h2>
-        <p>Las fechas pasadas no se pueden seleccionar.</p>
-
+        <p>Los días sin atención y las fechas bloqueadas no se pueden seleccionar.</p>
         <div class="calendar-card">
           <div class="calendar-header">
             <button type="button" id="mesAnterior" aria-label="Mes anterior">‹</button>
@@ -414,6 +420,7 @@
           <div class="calendar-legend">
             <span><i></i> Seleccionable</span>
             <span class="past"><i></i> Fecha pasada</span>
+            <span class="unavailable"><i></i> Sin atención</span>
           </div>
         </div>
 
@@ -425,20 +432,12 @@
         <h2>03 Elige un horario</h2>
         <p id="fechaHorario">Selecciona el horario que prefieres.</p>
 
-        <div class="time-grid" id="horariosDisponibles">
-          {% for horario in horarios_disponibles %}
-            <button class="time-slot" type="button" data-hora="{{ horario }}">{{ horario }}</button>
-          {% empty %}
-            <button class="time-slot" type="button" data-hora="09:30">09:30</button>
-            <button class="time-slot" type="button" data-hora="10:15">10:15</button>
-            <button class="time-slot" type="button" data-hora="11:30">11:30</button>
-            <button class="time-slot" type="button" data-hora="12:15">12:15</button>
-            <button class="time-slot" type="button" data-hora="15:00">15:00</button>
-            <button class="time-slot" type="button" data-hora="16:30">16:30</button>
-            <button class="time-slot" type="button" data-hora="17:15">17:15</button>
-            <button class="time-slot" type="button" data-hora="18:00">18:00</button>
-          {% endfor %}
-        </div>
+        <p id="estadoHorarios" class="booking-availability" aria-live="polite">
+          Selecciona una fecha para consultar los horarios.
+        </p>
+        <div class="time-grid"
+             id="horariosDisponibles"
+             data-url="{% url 'consultar_horarios_disponibles' %}"></div>
 
         <input id="hora" name="hora" type="hidden">
         <p id="errorHora" role="alert"></p>
@@ -513,6 +512,9 @@
     </form>
   </main>
 
+  {{ dias_atencion|json_script:"dias-atencion-data" }}
+  {{ fechas_bloqueadas|json_script:"fechas-bloqueadas-data" }}
+
   <script>
     const paneles = [...document.querySelectorAll("[data-panel]")];
     const indicadores = [...document.querySelectorAll("[data-indicator]")];
@@ -522,8 +524,18 @@
     const formulario = document.getElementById("bookingForm");
     const fechaInput = document.getElementById("fecha");
     const horaInput = document.getElementById("hora");
+    const horariosContenedor = document.getElementById("horariosDisponibles");
+    const estadoHorarios = document.getElementById("estadoHorarios");
+    const diasAtencion = new Set(
+      JSON.parse(document.getElementById("dias-atencion-data").textContent)
+    );
+    const fechasBloqueadas = new Set(
+      JSON.parse(document.getElementById("fechas-bloqueadas-data").textContent)
+    );
     const formatoPeso = new Intl.NumberFormat("es-CL");
     let pasoActual = 1;
+    let solicitudDisponibilidad = 0;
+    let horariosDisponibles = [];
 
     function actualizarResumen() {
       const opcion = document.querySelector('input[name="servicio"]:checked');
@@ -574,6 +586,7 @@
 
     function mostrarPaso(numero) {
       pasoActual = numero;
+      if (numero !== 2) botonContinuar.disabled = false;
 
       paneles.forEach(panel => {
         panel.hidden = Number(panel.dataset.panel) !== numero;
@@ -617,6 +630,12 @@
         return;
       }
 
+      if (pasoActual === 2 && horariosDisponibles.length === 0) {
+        document.getElementById("errorFecha").textContent =
+          "No hay horarios disponibles para esta fecha. Selecciona otra.";
+        return;
+      }
+
       if (pasoActual === 3 && !horaInput.value) {
         document.getElementById("errorHora").textContent =
           "Selecciona un horario para continuar.";
@@ -638,15 +657,84 @@
       input.addEventListener("change", actualizarResumen);
     });
 
-    const botonesHora = [...document.querySelectorAll("[data-hora]")];
+    horariosContenedor.addEventListener("click", event => {
+      const boton = event.target.closest("[data-hora]");
+      if (!boton) return;
 
-    botonesHora.forEach(boton => {
-      boton.addEventListener("click", () => {
-        botonesHora.forEach(item => item.classList.remove("selected"));
-        boton.classList.add("selected");
-        horaInput.value = boton.dataset.hora;
-        document.getElementById("errorHora").textContent = "";
-        actualizarResumen();
+      horariosContenedor.querySelectorAll(".time-slot").forEach(item => {
+        item.classList.remove("selected");
+      });
+      boton.classList.add("selected");
+      horaInput.value = boton.dataset.hora;
+      document.getElementById("errorHora").textContent = "";
+      actualizarResumen();
+    });
+
+    async function cargarHorarios(fecha) {
+      const solicitud = ++solicitudDisponibilidad;
+      const servicio = document.querySelector('input[name="servicio"]:checked');
+
+      horariosDisponibles = [];
+      horaInput.value = "";
+      horariosContenedor.replaceChildren();
+      botonContinuar.disabled = true;
+      estadoHorarios.classList.remove("error");
+
+      if (!servicio) {
+        estadoHorarios.textContent = "Selecciona un servicio para consultar horarios.";
+        document.getElementById("errorFecha").textContent =
+          "Selecciona un servicio antes de elegir una fecha.";
+        return;
+      }
+
+      estadoHorarios.textContent = "Consultando horarios disponibles…";
+      try {
+        const url = new URL(horariosContenedor.dataset.url, window.location.origin);
+        url.searchParams.set("fecha", fecha);
+        url.searchParams.set("servicio", servicio.value);
+        const respuesta = await fetch(url, {
+          headers: { "Accept": "application/json" },
+        });
+
+        if (!respuesta.ok) {
+          throw new Error(`No se pudo consultar la disponibilidad (${respuesta.status}).`);
+        }
+
+        const datos = await respuesta.json();
+        if (solicitud !== solicitudDisponibilidad) return;
+
+        horariosDisponibles = datos.horarios;
+        horariosDisponibles.forEach(horario => {
+          const boton = document.createElement("button");
+          boton.className = "time-slot";
+          boton.type = "button";
+          boton.dataset.hora = horario;
+          boton.textContent = horario;
+          horariosContenedor.appendChild(boton);
+        });
+
+        if (horariosDisponibles.length) {
+          estadoHorarios.textContent = "Selecciona uno de los horarios disponibles.";
+          document.getElementById("errorFecha").textContent = "";
+          botonContinuar.disabled = false;
+        } else {
+          estadoHorarios.textContent = "No hay horarios disponibles para esta fecha.";
+          estadoHorarios.classList.add("error");
+          document.getElementById("errorFecha").textContent =
+            "No hay horarios disponibles para esta fecha. Selecciona otra.";
+        }
+      } catch (error) {
+        if (solicitud !== solicitudDisponibilidad) return;
+        estadoHorarios.textContent =
+          "No se pudieron cargar los horarios. Intenta seleccionar la fecha nuevamente.";
+        estadoHorarios.classList.add("error");
+        document.getElementById("errorFecha").textContent = error.message;
+      }
+    }
+
+    document.querySelectorAll('input[name="servicio"]').forEach(input => {
+      input.addEventListener("change", () => {
+        if (fechaInput.value) cargarHorarios(fechaInput.value);
       });
     });
 
@@ -693,7 +781,13 @@
         boton.className = "calendar-day";
         boton.textContent = dia;
         boton.dataset.fecha = valor;
-        boton.disabled = fecha < hoy;
+        const diaSemana = (fecha.getDay() + 6) % 7;
+        const sinAtencion = !diasAtencion.has(diaSemana) || fechasBloqueadas.has(valor);
+        boton.disabled = fecha < hoy || sinAtencion;
+        if (sinAtencion) {
+          boton.classList.add("unavailable");
+          boton.title = "No hay atención disponible este día.";
+        }
         boton.setAttribute("aria-pressed", String(valor === fechaInput.value));
 
         if (valor === fechaInput.value) boton.classList.add("selected");
@@ -714,6 +808,7 @@
       document.getElementById("errorFecha").textContent = "";
       dibujarCalendario();
       actualizarResumen();
+      cargarHorarios(fechaInput.value);
     });
 
     document.getElementById("mesAnterior").addEventListener("click", () => {
