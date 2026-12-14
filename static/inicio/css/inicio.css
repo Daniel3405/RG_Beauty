@@ -58,82 +58,68 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 }
 
 .navbar {
-  position: sticky;
-  top: 0;
-  z-index: 40;
-  height: 70px;
+  height: 78px;
   justify-content: space-between;
-  padding: 0 var(--gutter);
-  background: #fff8faeb;
-  border-bottom: 1px solid #eadfe3d9;
-  -webkit-backdrop-filter: blur(16px);
-  backdrop-filter: blur(16px);
+  padding: 0 max(32px, calc((100vw - 1160px) / 2));
+  background: rgba(255, 255, 255, .96);
+  border-bottom: 1px solid #f1ece6;
+  font-family: "DM Sans", Arial, sans-serif;
 }
 
-.brand { gap: 12px }
+.brand {
+  gap: 10px;
+  color: #30283f;
+  text-decoration: none;
+}
 
 .brand__mark {
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   display: grid;
   place-items: center;
   color: #fff;
-  background: var(--rose);
+  background: #934f70;
   border-radius: 50%;
-  box-shadow: 0 0 0 4px var(--rose-light);
-  font: italic 15px "DM Serif Display", Georgia, serif;
+  font: 700 15px Georgia, serif;
 }
 
 .brand strong, .brand small { display: block }
-.brand strong { font: 21px/1 "DM Serif Display", Georgia, serif }
+.brand strong { font: 20px/1 Georgia, serif }
 
 .brand small {
-  margin-top: 5px;
-  color: var(--rose-dark);
+  margin-top: 4px;
+  color: #934f70;
   font-size: 7px;
   font-weight: 700;
   letter-spacing: .26em;
 }
 
-.nav-links { gap: 28px }
-.nav-actions { gap: 22px }
+.nav-links { gap: 32px; margin-left: 95px }
+.nav-actions { gap: 20px }
 
 .nav-links a, .nav-actions a {
-  position: relative;
-  color: var(--muted);
-  font-size: 14px;
-  font-weight: 500;
-  transition: color .2s;
+  color: #6f687c;
+  font-size: 13px;
+  text-decoration: none;
 }
 
-.nav-links a:hover, .nav-actions a:hover { color: var(--plum) }
-.nav-links .active { color: var(--plum); font-weight: 600 }
-
-.nav-links .active::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -9px;
-  height: 2px;
-  background: var(--rose);
-  border-radius: 2px;
-}
+.nav-links .active { color: #30283f; font-weight: 700 }
 
 .btn-registrarse {
   height: 38px;
+  display: inline-flex;
+  align-items: center;
   padding: 0 18px;
   color: #fff;
-  background: var(--plum);
+  background: #30283f;
   border: 0;
-  border-radius: 10px;
-  box-shadow: 0 8px 20px #35262e30;
-  font-size: 12px;
+  border-radius: 9px;
+  font-size: 11px;
   font-weight: 700;
-  transition: background .2s;
+  text-decoration: none;
 }
 
-.btn-registrarse:hover { background: var(--rose-dark) }
+.btn-registrarse:hover { background: #493e60 }
 
 /* ---------- Hero ---------- */
 .hero {
@@ -375,14 +361,18 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
   .services-preview { padding: 24px 24px 72px }
 }
 
-@media (max-width: 860px) {
-  .navbar { padding: 0 20px }
-  .nav-links { gap: 18px }
-  .nav-links .active::after { bottom: -6px }
+@media (max-width: 900px) {
+  .nav-links { display: none }
+}
+
+@media (max-width: 580px) {
+  .navbar { height: 68px; padding: 0 16px }
+  .brand small { display: none }
+  .nav-actions a { display: none }
+  .nav-actions button { height: 36px; padding-inline: 12px }
 }
 
 @media (max-width: 620px) {
-  .nav-links, .nav-actions a { display: none }
   .hero p { font-size: 16px }
   .btn { flex: 1 1 100% }
   .service-grid { grid-template-columns: 1fr }
