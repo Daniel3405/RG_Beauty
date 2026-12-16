@@ -139,14 +139,69 @@ body.auth-page {
 
 .auth-error, .field-error {
   color: #a33e52;
-  font-size: 10px;
+  font-size: 11px;
   line-height: 1.5;
 }
 
 .auth-error {
-  padding: 10px 12px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
   background: #fff0f2;
-  border-radius: 8px;
+  border: 1px solid #f1cbd4;
+  border-left: 4px solid var(--auth-rose);
+  border-radius: 10px;
+  box-shadow: 0 6px 16px rgba(53, 38, 46, .06);
+}
+
+.auth-error::before,
+.field-error::before {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: #b85e7d;
+  border-radius: 50%;
+  content: "!";
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.auth-error ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.auth-error li + li { margin-top: 4px }
+
+.auth-field--invalid input {
+  border-color: #c98798;
+  background: #fffafb;
+}
+
+.field-error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 1px 2px;
+  color: #a34e66;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.field-error::before {
+  width: 16px;
+  height: 16px;
+  flex-basis: 16px;
+  color: #a34e66;
+  background: #f7e4ea;
+  border: 1px solid #efcbd5;
+  font-size: 10px;
 }
 
 .auth-submit {

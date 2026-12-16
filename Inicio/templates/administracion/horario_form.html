@@ -12,6 +12,7 @@
 
     <link rel="stylesheet"
           href="{% static 'inicio/css/administracion.css' %}">
+    <script src="{% static 'inicio/js/validacionInline.js' %}" defer></script>
 </head>
 
 <body>
@@ -157,12 +158,12 @@
 
                 <div class="admin-card-body">
 
-                    <form method="POST" class="servicio-form">
+                    <form method="POST" class="servicio-form" data-inline-validation>
 
                         {% csrf_token %}
 
                         {% if form.non_field_errors %}
-                            <div class="servicio-form-errors">
+                            <div class="servicio-form-errors" role="alert">
                                 {{ form.non_field_errors }}
                             </div>
                         {% endif %}
@@ -172,7 +173,7 @@
 
                             {% for field in form %}
 
-                                <div class="servicio-form-field">
+                                <div class="servicio-form-field{% if field.errors %} has-error{% endif %}">
 
                                     {% if field.field.widget.input_type == "checkbox" %}
 
@@ -194,7 +195,7 @@
 
 
                                     {% for error in field.errors %}
-                                        <span class="servicio-field-error">
+                                        <span class="servicio-field-error" role="alert">
                                             {{ error }}
                                         </span>
                                     {% endfor %}

@@ -1,3 +1,5 @@
+import re
+
 from django import forms
 from django.contrib.auth.models import User
 from django.contrib.auth.password_validation import validate_password
@@ -10,12 +12,19 @@ class RegistroClienteForm(forms.Form):
     nombre = forms.CharField(
         label="Nombre completo",
         max_length=150,
-        widget=forms.TextInput(attrs={"autocomplete": "name"}),
+        widget=forms.TextInput(attrs={
+            "autocomplete": "name",
+            "data-validation": "name",
+        }),
     )
     telefono = forms.CharField(
         label="Número de teléfono",
         max_length=30,
-        widget=forms.TelInput(attrs={"autocomplete": "tel"}),
+        widget=forms.TelInput(attrs={
+            "autocomplete": "tel",
+            "inputmode": "numeric",
+            "data-validation": "digits",
+        }),
     )
     correo = forms.EmailField(
         label="Correo electrónico",
@@ -31,10 +40,23 @@ class RegistroClienteForm(forms.Form):
     )
 
     def clean_nombre(self):
-        return self.cleaned_data["nombre"].strip()
+        nombre = self.cleaned_data["nombre"].strip()
+        partes = re.split(r" +|[-'’]", nombre)
+
+        if not all(parte.isalpha() for parte in partes):
+            raise ValidationError(
+                "Usa solo letras, espacios, guiones o apóstrofes."
+            )
+
+        return nombre
 
     def clean_telefono(self):
-        return self.cleaned_data["telefono"].strip()
+        telefono = self.cleaned_data["telefono"].strip()
+
+        if not re.fullmatch(r"[0-9]+", telefono):
+            raise ValidationError("Ingresa solo números.")
+
+        return telefono
 
     def clean_correo(self):
         correo = self.cleaned_data["correo"].strip().lower()

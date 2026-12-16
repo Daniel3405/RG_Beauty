@@ -5,14 +5,24 @@ from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.db import IntegrityError, transaction
-from django.http import request
+from django.http import JsonResponse
 from django.shortcuts import redirect, render
 from django.utils import timezone
+from django.utils.dateparse import parse_date
 from django.utils.http import url_has_allowed_host_and_scheme
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_POST
 
+from .availability import (
+    DIAS_ATENCION_POR_DEFECTO,
+    calcular_horarios_disponibles,
+)
 from .forms import InicioSesionForm, RegistroClienteForm
-from .models import ConfiguracionPago, Reserva, Servicio
+from .models import (
+    BloqueoHorario,
+    ConfiguracionPago,
+    Reserva,
+    Servicio,
+)
 
 
 def inicio(request):
@@ -289,6 +299,36 @@ def formatear_duracion(minutos):
     return f"{minutos_restantes} min"
 
 
+@require_GET
+def consultar_horarios_disponibles(request):
+    fecha = parse_date(request.GET.get("fecha", ""))
+    nombre_servicio = request.GET.get("servicio", "").strip()
+
+    if not fecha or fecha < timezone.localdate():
+        return JsonResponse(
+            {"error": "La fecha indicada no es válida."},
+            status=400,
+        )
+
+    servicio = Servicio.objects.filter(
+        nombre=nombre_servicio,
+        activo=True,
+    ).first()
+    if servicio is None:
+        return JsonResponse(
+            {"error": "Selecciona un servicio válido."},
+            status=400,
+        )
+
+    horarios = calcular_horarios_disponibles(
+        fecha,
+        servicio.duracion_minutos,
+    )
+    return JsonResponse({
+        "horarios": [horario.strftime("%H:%M") for horario in horarios],
+    })
+
+
 def agendar(request):
     # Obtener la configuración de pagos.
     configuracion = ConfiguracionPago.objects.first()
@@ -329,6 +369,14 @@ def agendar(request):
         "error": "",
         "usuario_autenticado": usuario_autenticado,
         "telefono_de_cuenta": perfil_cliente is not None,
+        "dias_atencion": list(DIAS_ATENCION_POR_DEFECTO),
+        "fechas_bloqueadas": [
+            fecha.isoformat()
+            for fecha in BloqueoHorario.objects.filter(
+                todo_el_dia=True,
+                fecha__gte=timezone.localdate(),
+            ).values_list("fecha", flat=True)
+        ],
     }
 
     # Si el usuario inició sesión, utilizar sus datos de cuenta.
@@ -426,6 +474,13 @@ def agendar(request):
         contexto["error"] = (
             "Confirma que entiendes que la reserva queda pendiente."
         )
+    elif hora_reserva not in calcular_horarios_disponibles(
+        fecha_reserva,
+        servicio.duracion_minutos,
+    ):
+        contexto["error"] = (
+            "Ese día u horario no está disponible. Elige otro."
+        )
 
     # Si existe algún error, volver a mostrar el formulario.
     if contexto["error"]:
@@ -451,11 +506,7 @@ def agendar(request):
                 valor_servicio=servicio.precio,
                 fecha=fecha_reserva,
                 hora=hora_reserva,
-                monto_abono=(
-                    configuracion.monto_abono
-                    if configuracion
-                    else 0
-                ),
+               monto_abono=(servicio.precio * 30 + 50) // 100,
             )
 
     except IntegrityError:
