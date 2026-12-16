@@ -100,6 +100,12 @@ class Servicio(models.Model):
         ordering = ["orden", "nombre"]
         verbose_name = "Servicio"
         verbose_name_plural = "Servicios"
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(duracion_minutos__gt=0),
+                name="servicio_duracion_positiva",
+            ),
+        ]
 
     def __str__(self):
         return self.nombre
@@ -155,6 +161,12 @@ class HorarioAtencion(models.Model):
             models.CheckConstraint(
                 condition=models.Q(hora_cierre__gt=models.F("hora_apertura")),
                 name="horario_cierre_despues_apertura",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(
+                    intervalo_minutos__in=[5, 10, 15, 20, 30, 45, 60]
+                ),
+                name="horario_intervalo_valido",
             ),
         ]
 

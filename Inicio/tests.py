@@ -1,3 +1,4 @@
+
 from datetime import time, timedelta
 
 from django.contrib.auth.models import User
@@ -8,7 +9,7 @@ from django.utils import timezone
 from .admin_forms import BloqueoHorarioForm
 from .availability import calcular_horarios_disponibles
 from .forms import RegistroClienteForm
-from .models import BloqueoHorario, Reserva, Servicio
+from .models import BloqueoHorario, HorarioAtencion, Reserva, Servicio
 
 
 class RegistroClienteFormValidationTests(TestCase):
@@ -48,17 +49,30 @@ class RegistroClienteFormValidationTests(TestCase):
     },
 })
 class BloqueoHorarioTests(TestCase):
+
     def setUp(self):
         hoy = timezone.localdate()
         dias_hasta_lunes = (7 - hoy.weekday()) % 7 or 7
         self.fecha = hoy + timedelta(days=dias_hasta_lunes)
+
+        # Configurar horarios de atención de lunes a viernes.
+        for dia in range(5):
+            HorarioAtencion.objects.create(
+                dia_semana=dia,
+                hora_apertura=time(8, 0),
+                hora_cierre=time(19, 0),
+                intervalo_minutos=15,
+                activo=True,
+            )
+
+        # Crear servicio de prueba.
         self.servicio = Servicio.objects.create(
             nombre="Servicio de prueba",
             precio=10000,
             duracion_minutos=60,
         )
 
-    def test_horario_predeterminado_esta_activo_de_lunes_a_viernes(self):
+    def test_horario_configurado_esta_activo_de_lunes_a_viernes(self):
         disponibles = calcular_horarios_disponibles(
             self.fecha,
             self.servicio.duracion_minutos,
@@ -71,6 +85,7 @@ class BloqueoHorarioTests(TestCase):
         sabado = self.fecha + timedelta(
             days=(5 - self.fecha.weekday()) % 7
         )
+
         self.assertEqual(
             calcular_horarios_disponibles(
                 sabado,
@@ -116,6 +131,7 @@ class BloqueoHorarioTests(TestCase):
             hora_inicio=time(10, 0),
             hora_fin=time(11, 0),
         )
+
         form = BloqueoHorarioForm({
             "fecha": self.fecha.isoformat(),
             "todo_el_dia": "",
@@ -133,6 +149,7 @@ class BloqueoHorarioTests(TestCase):
             password="TestPassword!4826",
             is_staff=True,
         )
+
         self.client.force_login(administrador)
 
         response = self.client.post(
@@ -147,6 +164,7 @@ class BloqueoHorarioTests(TestCase):
         )
 
         self.assertRedirects(response, reverse("gestion_horarios"))
+
         self.assertTrue(
             BloqueoHorario.objects.filter(
                 fecha=self.fecha,
@@ -160,7 +178,9 @@ class BloqueoHorarioTests(TestCase):
             password="TestPassword!4826",
             is_staff=True,
         )
+
         self.client.force_login(administrador)
+
         bloqueo = BloqueoHorario.objects.create(
             fecha=self.fecha,
             hora_inicio=time(10, 0),
@@ -168,6 +188,7 @@ class BloqueoHorarioTests(TestCase):
         )
 
         response = self.client.get(reverse("gestion_horarios"))
+
         self.assertContains(response, "Bloquear fecha u horario")
         self.assertContains(response, "Fechas y horarios bloqueados")
         self.assertNotContains(response, "Filtrar horarios")
@@ -178,6 +199,7 @@ class BloqueoHorarioTests(TestCase):
             reverse("gestion_horarios"),
             {"editar_bloqueo": bloqueo.pk},
         )
+
         self.assertContains(response, "Editar bloqueo")
         self.assertContains(response, "Fechas y horarios bloqueados")
 
@@ -192,15 +214,21 @@ class BloqueoHorarioTests(TestCase):
                 "motivo": "Reunión",
             },
         )
+
         self.assertRedirects(response, reverse("gestion_horarios"))
+
         bloqueo.refresh_from_db()
         self.assertEqual(bloqueo.hora_inicio, time(11, 0))
 
         response = self.client.post(
             reverse("eliminar_bloqueo_horario", args=[bloqueo.pk])
         )
+
         self.assertRedirects(response, reverse("gestion_horarios"))
-        self.assertFalse(BloqueoHorario.objects.filter(pk=bloqueo.pk).exists())
+
+        self.assertFalse(
+            BloqueoHorario.objects.filter(pk=bloqueo.pk).exists()
+        )
 
     def test_post_no_puede_reservar_dentro_de_un_bloqueo(self):
         BloqueoHorario.objects.create(
@@ -224,10 +252,12 @@ class BloqueoHorarioTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
+
         self.assertContains(
             response,
             "Ese día u horario no está disponible. Elige otro.",
         )
+
         self.assertEqual(Reserva.objects.count(), 0)
 
     def test_api_devuelve_solo_horarios_disponibles_para_la_fecha(self):
@@ -246,7 +276,9 @@ class BloqueoHorarioTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
+
         horarios = response.json()["horarios"]
+
         self.assertEqual(horarios[0], "08:00")
         self.assertEqual(horarios[-1], "18:00")
         self.assertIn("09:00", horarios)
@@ -256,6 +288,7 @@ class BloqueoHorarioTests(TestCase):
     def test_api_devuelve_horas_para_servicio_corto_en_un_martes(self):
         self.servicio.duracion_minutos = 15
         self.servicio.save(update_fields=["duracion_minutos"])
+
         martes = self.fecha + timedelta(
             days=(1 - self.fecha.weekday()) % 7
         )
@@ -269,7 +302,9 @@ class BloqueoHorarioTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
+
         horarios = response.json()["horarios"]
+
         self.assertEqual(len(horarios), 44)
         self.assertEqual(horarios[0], "08:00")
         self.assertEqual(horarios[-1], "18:45")

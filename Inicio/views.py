@@ -12,17 +12,16 @@ from django.utils.dateparse import parse_date
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_GET, require_POST
 
-from .availability import (
-    DIAS_ATENCION_POR_DEFECTO,
-    calcular_horarios_disponibles,
-)
+from .availability import calcular_horarios_disponibles
 from .forms import InicioSesionForm, RegistroClienteForm
 from .models import (
     BloqueoHorario,
     ConfiguracionPago,
     Reserva,
     Servicio,
+    HorarioAtencion,
 )
+
 
 
 def inicio(request):
@@ -369,7 +368,11 @@ def agendar(request):
         "error": "",
         "usuario_autenticado": usuario_autenticado,
         "telefono_de_cuenta": perfil_cliente is not None,
-        "dias_atencion": list(DIAS_ATENCION_POR_DEFECTO),
+        "dias_atencion": list(
+    HorarioAtencion.objects.filter(activo=True)
+    .values_list("dia_semana", flat=True)
+    .distinct()
+),
         "fechas_bloqueadas": [
             fecha.isoformat()
             for fecha in BloqueoHorario.objects.filter(
