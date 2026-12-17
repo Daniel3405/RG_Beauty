@@ -466,11 +466,32 @@ def agendar(request):
     elif not cliente:
         contexto["error"] = "Escribe tu nombre."
 
+    elif (
+        not usuario_autenticado
+        and not all(
+            caracter.isalpha() or caracter == " "
+            for caracter in cliente
+        )
+    ):
+        contexto["error"] = (
+            "El nombre solo puede contener letras y espacios."
+        )
+
     elif not correo:
         contexto["error"] = "Escribe tu correo."
 
     elif not telefono:
         contexto["error"] = "Escribe tu teléfono."
+
+    elif (
+        not telefono_de_cuenta
+        and (
+            len(telefono) != 9
+            or not telefono.isascii()
+            or not telefono.isdigit()
+        )
+    ):
+        contexto["error"] = "El teléfono debe tener exactamente 9 dígitos."
 
     elif not datos.get("acepta_pendiente"):
         contexto["error"] = (
