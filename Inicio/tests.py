@@ -1,7 +1,6 @@
-
 from datetime import time, timedelta
 
-from django.contrib.auth.models import User
+from django.contrib.auth.models import Group, Permission, User
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -13,6 +12,7 @@ from .models import BloqueoHorario, HorarioAtencion, Reserva, Servicio
 
 
 class RegistroClienteFormValidationTests(TestCase):
+
     def build_form(self, nombre, telefono):
         return RegistroClienteForm({
             "nombre": nombre,
@@ -65,12 +65,46 @@ class BloqueoHorarioTests(TestCase):
                 activo=True,
             )
 
+        # Crear el grupo Administradora para las pruebas.
+        self.grupo_administradora, _ = Group.objects.get_or_create(
+            name="Administradora"
+        )
+
+        # Obtener los permisos necesarios para gestionar bloqueos.
+        permisos_horarios = Permission.objects.filter(
+            content_type__app_label="Inicio",
+            codename__in=[
+                "view_horarioatencion",
+                "view_bloqueohorario",
+                "add_bloqueohorario",
+                "change_bloqueohorario",
+                "delete_bloqueohorario",
+            ],
+        )
+
+        self.grupo_administradora.permissions.set(permisos_horarios)
+
         # Crear servicio de prueba.
         self.servicio = Servicio.objects.create(
             nombre="Servicio de prueba",
             precio=10000,
             duracion_minutos=60,
         )
+
+    def crear_administradora(self, username):
+        """
+        Crea un usuario de prueba con el grupo Administradora.
+        No necesita ser superusuario ni tener is_staff=True.
+        """
+        administrador = User.objects.create_user(
+            username=username,
+            password="TestPassword!4826",
+            is_staff=False,
+        )
+
+        administrador.groups.add(self.grupo_administradora)
+
+        return administrador
 
     def test_horario_configurado_esta_activo_de_lunes_a_viernes(self):
         disponibles = calcular_horarios_disponibles(
@@ -144,11 +178,7 @@ class BloqueoHorarioTests(TestCase):
         self.assertIn("hora_inicio", form.errors)
 
     def test_admin_puede_crear_cierre_de_dia_completo(self):
-        administrador = User.objects.create_user(
-            username="admin-cierres",
-            password="TestPassword!4826",
-            is_staff=True,
-        )
+        administrador = self.crear_administradora("admin-cierres")
 
         self.client.force_login(administrador)
 
@@ -173,11 +203,7 @@ class BloqueoHorarioTests(TestCase):
         )
 
     def test_admin_puede_editar_y_eliminar_bloqueo(self):
-        administrador = User.objects.create_user(
-            username="admin-ediciones",
-            password="TestPassword!4826",
-            is_staff=True,
-        )
+        administrador = self.crear_administradora("admin-ediciones")
 
         self.client.force_login(administrador)
 
@@ -313,5 +339,8 @@ class BloqueoHorarioTests(TestCase):
         response = self.client.get(reverse("agendar"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.context["dias_atencion"], [0, 1, 2, 3, 4])
+        self.assertEqual(
+            response.context["dias_atencion"],
+            [0, 1, 2, 3, 4],
+        )
         self.assertContains(response, 'id="asideAbono"')

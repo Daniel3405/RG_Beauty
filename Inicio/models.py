@@ -1,6 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import User
-
+from django.core.validators import MinValueValidator, MaxValueValidator
 
 class Reserva(models.Model):
     ESTADOS = [
@@ -38,20 +38,60 @@ class Reserva(models.Model):
         return f"{self.servicio} — {self.fecha} {self.hora}"
 
 class ConfiguracionPago(models.Model):
+
+    # Se conserva el campo anterior para no eliminar
+    # información existente de la configuración.
     monto_abono = models.PositiveIntegerField(
         default=0,
-        verbose_name="Monto del abono",
+        verbose_name="Monto fijo anterior",
+        editable=False,
     )
+
+    porcentaje_abono = models.PositiveSmallIntegerField(
+        default=30,
+        validators=[
+            MinValueValidator(1),
+            MaxValueValidator(100),
+        ],
+        verbose_name="Porcentaje del abono",
+    )
+
     forma_pago = models.CharField(
         max_length=60,
         blank=True,
         verbose_name="Forma de pago",
     )
+
     instrucciones = models.TextField(
         blank=True,
         verbose_name="Instrucciones de pago",
     )
 
+    class Meta:
+        verbose_name = "Configuración del pago"
+        verbose_name_plural = "Configuración del pago"
+        constraints = [
+            models.CheckConstraint(
+                condition=(
+                    models.Q(porcentaje_abono__gte=1)
+                    & models.Q(porcentaje_abono__lte=100)
+                ),
+                name="config_pago_porcentaje_1_100",
+            )
+        ]
+
+    def __str__(self):
+        return "Configuración del pago RG Beauty"
+
+    def save(self, *args, **kwargs):
+        self.pk = 1
+        super().save(*args, **kwargs)
+    def __str__(self):
+        return "Configuración del pago RG Beauty"
+
+    def save(self, *args, **kwargs):
+        self.pk = 1
+        super().save(*args, **kwargs)
     class Meta:
         verbose_name = "Configuración del pago"
         verbose_name_plural = "Configuración del pago"

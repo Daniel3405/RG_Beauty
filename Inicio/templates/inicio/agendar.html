@@ -41,11 +41,27 @@
       font-size: clamp(34px, 5vw, 64px);
     }
 
-    .booking h2 { margin: 0 0 10px; font-size: clamp(28px, 3vw, 42px); }
-    .booking .eyebrow { color: #ad667e; letter-spacing: .18em; font-weight: 700; }
+    .booking h2 {
+      margin: 0 0 10px;
+      font-size: clamp(28px, 3vw, 42px);
+    }
+
+    .booking .eyebrow {
+      color: #ad667e;
+      letter-spacing: .18em;
+      font-weight: 700;
+    }
+
     .booking-header { text-align: center; }
     .booking-intro { color: var(--muted); }
-    .booking-error { padding: 12px 16px; color: #8e3045; background: #fff0f2; border-radius: 10px; }
+
+    .booking-error {
+      padding: 12px 16px;
+      color: #8e3045;
+      background: #fff0f2;
+      border-radius: 10px;
+    }
+
     .booking-back {
       display: inline-flex;
       align-items: center;
@@ -60,9 +76,14 @@
       font-weight: 600;
       text-decoration: none;
     }
-    .booking-back:hover { background: #fff8fa; border-color: var(--pink); }
+
+    .booking-back:hover {
+      background: #fff8fa;
+      border-color: var(--pink);
+    }
 
     .booking-progress { margin: 34px 0 44px; }
+
     .booking-progress ol {
       display: grid;
       grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -73,7 +94,12 @@
       text-align: center;
     }
 
-    .booking-progress li { position: relative; color: #aaa3a8; font-weight: 600; }
+    .booking-progress li {
+      position: relative;
+      color: #aaa3a8;
+      font-weight: 600;
+    }
+
     .booking-progress li::before {
       content: "";
       position: absolute;
@@ -84,7 +110,9 @@
       height: 2px;
       background: var(--border);
     }
+
     .booking-progress li:first-child::before { display: none; }
+
     .booking-progress li span {
       position: relative;
       z-index: 1;
@@ -98,8 +126,14 @@
       border: 2px solid var(--border);
       border-radius: 50%;
     }
+
     .booking-progress li.active { color: var(--ink); }
-    .booking-progress li.active span { color: #fff; background: var(--ink); border-color: var(--ink); }
+
+    .booking-progress li.active span {
+      color: #fff;
+      background: var(--ink);
+      border-color: var(--ink);
+    }
 
     .wizard-panel[hidden] { display: none !important; }
     .wizard-panel { min-height: 360px; }
@@ -113,6 +147,7 @@
       padding-top: 24px;
       border-top: 1px solid var(--border);
     }
+
     .wizard-actions button {
       min-height: 52px;
       padding: 0 26px;
@@ -124,6 +159,7 @@
       font-weight: 700;
       cursor: pointer;
     }
+
     .wizard-actions #continuarPaso,
     .wizard-actions #enviarSolicitud {
       margin-left: auto;
@@ -131,7 +167,13 @@
       background: var(--ink);
       border-color: var(--ink);
     }
+
     .wizard-actions button[hidden] { display: none; }
+
+    .wizard-actions button:disabled {
+      opacity: .55;
+      cursor: not-allowed;
+    }
 
     .service-layout {
       display: grid;
@@ -139,11 +181,13 @@
       gap: 26px;
       align-items: start;
     }
+
     .service-cards {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 14px;
     }
+
     .service-card {
       display: grid;
       grid-template-columns: 78px minmax(0, 1fr) auto 20px;
@@ -155,13 +199,31 @@
       border-radius: 16px;
       cursor: pointer;
     }
-    .service-card:has(input:checked) { border: 2px solid var(--pink); background: #fff8fa; }
-    .service-card img { width: 78px; height: 78px; object-fit: cover; border-radius: 12px; }
+
+    .service-card:has(input:checked) {
+      border: 2px solid var(--pink);
+      background: #fff8fa;
+    }
+
+    .service-card img {
+      width: 78px;
+      height: 78px;
+      object-fit: cover;
+      border-radius: 12px;
+    }
+
     .service-card span strong,
     .service-card span small { display: block; }
+
     .service-card span strong { font-size: 16px; }
-    .service-card span small { margin-top: 7px; color: var(--muted); }
+
+    .service-card span small {
+      margin-top: 7px;
+      color: var(--muted);
+    }
+
     .service-card .service-price { white-space: nowrap; }
+
     .booking .service-card input {
       width: 18px;
       height: 18px;
@@ -177,9 +239,21 @@
       border: 1px solid var(--border);
       border-radius: 20px;
     }
-    .booking-aside > img { width: 100%; height: 220px; object-fit: cover; border-radius: 14px; }
-    .booking-aside h3 { margin: 20px 0 8px; font-size: 25px; }
+
+    .booking-aside > img {
+      width: 100%;
+      height: 220px;
+      object-fit: cover;
+      border-radius: 14px;
+    }
+
+    .booking-aside h3 {
+      margin: 20px 0 8px;
+      font-size: 25px;
+    }
+
     .booking-aside p { color: var(--muted); }
+
     .aside-row {
       display: flex;
       justify-content: space-between;
@@ -195,7 +269,14 @@
       border: 1px solid var(--border);
       border-radius: 18px;
     }
-    .calendar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
     .calendar-header button {
       width: 42px;
       height: 42px;
@@ -206,7 +287,12 @@
       font-size: 30px;
       cursor: pointer;
     }
-    .calendar-header button:disabled { color: #c9c3c7; cursor: default; }
+
+    .calendar-header button:disabled {
+      color: #c9c3c7;
+      cursor: default;
+    }
+
     .calendar-weekdays,
     .calendar-days {
       display: grid;
@@ -214,9 +300,15 @@
       gap: 7px;
       text-align: center;
     }
-    .calendar-weekdays { margin-bottom: 8px; color: var(--muted); }
+
+    .calendar-weekdays {
+      margin-bottom: 8px;
+      color: var(--muted);
+    }
+
     .calendar-day,
     .calendar-empty { min-height: 48px; }
+
     .calendar-day {
       color: var(--ink);
       background: #fff;
@@ -225,10 +317,28 @@
       font: inherit;
       cursor: pointer;
     }
+
     .calendar-day:hover { border-color: var(--pink); }
-    .calendar-day.selected { color: #fff; background: var(--ink); }
-    .calendar-day:disabled { color: #b8b3b8; background: #f3f0f1; cursor: not-allowed; }
-    .calendar-legend { display: flex; gap: 20px; margin-top: 24px; color: var(--muted); font-size: 13px; }
+
+    .calendar-day.selected {
+      color: #fff;
+      background: var(--ink);
+    }
+
+    .calendar-day:disabled {
+      color: #b8b3b8;
+      background: #f3f0f1;
+      cursor: not-allowed;
+    }
+
+    .calendar-legend {
+      display: flex;
+      gap: 20px;
+      margin-top: 24px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
     .calendar-legend i {
       display: inline-block;
       width: 9px;
@@ -237,10 +347,22 @@
       border-radius: 50%;
       background: var(--pink);
     }
+
     .calendar-legend .past i { background: #cfc9cd; }
     .calendar-legend .unavailable i { background: #e2d6dc; }
-    .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 24px; }
-    .booking label.field { display: block; margin: 18px 0 6px; font-weight: 600; }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 24px;
+    }
+
+    .booking label.field {
+      display: block;
+      margin: 18px 0 6px;
+      font-weight: 600;
+    }
+
     .booking input.field-input {
       width: 100%;
       min-height: 50px;
@@ -249,11 +371,13 @@
       border-radius: 10px;
       font: inherit;
     }
+
     .booking input.field-input[readonly] {
       color: var(--muted);
       background: #fcf9fa;
       cursor: default;
     }
+
     .info-field {
       display: flex;
       justify-content: space-between;
@@ -264,7 +388,13 @@
       border-radius: 10px;
     }
 
-    .time-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 26px; }
+    .time-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 26px;
+    }
+
     .time-slot {
       min-height: 54px;
       color: var(--ink);
@@ -274,17 +404,31 @@
       font: inherit;
       cursor: pointer;
     }
+
     .time-slot:hover,
-    .time-slot.selected { color: #fff; background: var(--ink); border-color: var(--ink); }
+    .time-slot.selected {
+      color: #fff;
+      background: var(--ink);
+      border-color: var(--ink);
+    }
+
     .booking-availability {
       margin: 18px 0 0;
       color: var(--muted);
       font-size: 13px;
     }
+
     .booking-availability.error { color: #a34c65; }
 
-    .booking .payment-note { margin-top: 24px; padding: 20px; background: #f6f0f3; border-radius: 14px; }
+    .booking .payment-note {
+      margin-top: 24px;
+      padding: 20px;
+      background: #f6f0f3;
+      border-radius: 14px;
+    }
+
     .payment-note p { color: var(--muted); }
+
     .booking .summary {
       display: grid;
       grid-template-columns: 1fr auto;
@@ -293,10 +437,25 @@
       border: 1px solid var(--border);
       border-radius: 14px;
     }
+
     .booking .summary span { color: var(--muted); }
     .booking .summary strong { text-align: right; }
-    .booking .acceptance { display: flex; align-items: flex-start; gap: 10px; margin-top: 20px; }
-    .booking .acceptance input { width: 18px; min-width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--pink); }
+
+    .booking .acceptance {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .booking .acceptance input {
+      width: 18px;
+      min-width: 18px;
+      height: 18px;
+      margin: 2px 0 0;
+      accent-color: var(--pink);
+    }
+
     #errorFecha,
     #errorHora { color: #a33; }
 
@@ -305,17 +464,38 @@
       .booking-aside { position: static; }
       .booking-aside > img { height: 180px; }
     }
+
     @media (max-width: 640px) {
-      .booking { width: calc(100% - 20px); margin: 10px auto 28px; padding: 20px 14px; }
-      .booking-progress ol { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 18px; }
+      .booking {
+        width: calc(100% - 20px);
+        margin: 10px auto 28px;
+        padding: 20px 14px;
+      }
+
+      .booking-progress ol {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        row-gap: 18px;
+      }
+
       .booking-progress li::before { display: none; }
       .service-cards { grid-template-columns: 1fr; }
-      .service-card { grid-template-columns: 64px minmax(0, 1fr) auto 18px; gap: 9px; padding: 10px; }
-      .service-card img { width: 64px; height: 64px; }
+
+      .service-card {
+        grid-template-columns: 64px minmax(0, 1fr) auto 18px;
+        gap: 9px;
+        padding: 10px;
+      }
+
+      .service-card img {
+        width: 64px;
+        height: 64px;
+      }
+
       .service-card span strong { font-size: 14px; }
       .service-card .service-price { font-size: 13px; }
       .field-grid { grid-template-columns: 1fr; }
       .time-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
       .calendar-day,
       .calendar-empty { min-height: 40px; }
     }
@@ -324,11 +504,17 @@
 
 <body>
   <main class="booking">
-    <a class="booking-back" href="{% url 'inicio' %}">Volver Atras</a>
+
+    <a class="booking-back" href="{% url 'inicio' %}">
+      Volver Atras
+    </a>
+
     <header class="booking-header">
       <p class="eyebrow">RESERVA LOCAL DE DEMOSTRACIÓN</p>
       <h1>Agenda tu momento RG</h1>
-      <p class="booking-intro">Elige tu servicio, fecha y horario, y déjanos tus datos de contacto.</p>
+      <p class="booking-intro">
+        Elige tu servicio, fecha y horario, y déjanos tus datos de contacto.
+      </p>
     </header>
 
     {% if error %}
@@ -349,23 +535,35 @@
     <form method="post" id="bookingForm">
       {% csrf_token %}
 
+      <!-- PASO 1: SERVICIO -->
       <section class="wizard-panel" data-panel="1">
+
         <div class="service-layout">
+
           <div>
             <h2>01 Selecciona un servicio</h2>
             <p>Elige el servicio que quieres reservar.</p>
 
             <div class="service-cards">
+
               {% for item in servicios_visuales %}
+
                 <label class="service-card">
-                  <img src="{% static 'inicio/img/' %}{{ item.imagen }}" alt="">
+
+                  <img
+                    src="{% static 'inicio/img/' %}{{ item.imagen }}"
+                    alt=""
+                  >
 
                   <span>
                     <strong>{{ item.nombre }}</strong>
                     <small>{{ item.duracion }}</small>
                   </span>
 
-                  <strong class="service-price" data-price="{{ item.precio }}"></strong>
+                  <strong
+                    class="service-price"
+                    data-price="{{ item.precio }}">
+                  </strong>
 
                   <input
                     type="radio"
@@ -378,245 +576,554 @@
                     required
                     {% if item.nombre == servicio_seleccionado %}checked{% endif %}
                   >
+
                 </label>
+
               {% endfor %}
+
             </div>
           </div>
 
+
+          <!-- RESUMEN LATERAL -->
           <aside class="booking-aside" aria-live="polite">
+
             <p class="eyebrow">TU RESERVA</p>
+
             <img
               id="asideImagen"
               src="{% static 'inicio/img/photo-1560066984-138dadb4c035.avif' %}"
               alt="Servicio seleccionado"
             >
+
             <h3 id="asideServicio">Selecciona un servicio</h3>
+
             <p id="asideDuracion">Duración por confirmar</p>
             <p id="asidePrecio">—</p>
-            <div class="aside-row"><span>Abono (30%)</span><strong id="asideAbono">—</strong></div>
-            <div class="aside-row"><span>Fecha</span><strong id="asideFecha">Por elegir</strong></div>
-            <div class="aside-row"><span>Horario</span><strong id="asideHora">Por elegir</strong></div>
+
+            <div class="aside-row">
+              <span>Abono ({{ porcentaje_abono }}%)</span>
+              <strong id="asideAbono">—</strong>
+            </div>
+
+            <div class="aside-row">
+              <span>Fecha</span>
+              <strong id="asideFecha">Por elegir</strong>
+            </div>
+
+            <div class="aside-row">
+              <span>Horario</span>
+              <strong id="asideHora">Por elegir</strong>
+            </div>
+
           </aside>
+
         </div>
+
       </section>
 
+
+      <!-- PASO 2: FECHA -->
       <section class="wizard-panel" data-panel="2" hidden>
+
         <h2>02 Selecciona una fecha</h2>
-        <p>Los días sin atención y las fechas bloqueadas no se pueden seleccionar.</p>
+
+        <p>
+          Los días sin atención y las fechas bloqueadas
+          no se pueden seleccionar.
+        </p>
+
         <div class="calendar-card">
+
           <div class="calendar-header">
-            <button type="button" id="mesAnterior" aria-label="Mes anterior">‹</button>
+
+            <button
+              type="button"
+              id="mesAnterior"
+              aria-label="Mes anterior">
+              ‹
+            </button>
+
             <strong id="mesActual"></strong>
-            <button type="button" id="mesSiguiente" aria-label="Mes siguiente">›</button>
+
+            <button
+              type="button"
+              id="mesSiguiente"
+              aria-label="Mes siguiente">
+              ›
+            </button>
+
           </div>
+
 
           <div class="calendar-weekdays" aria-hidden="true">
-            <span>L</span><span>M</span><span>M</span><span>J</span>
-            <span>V</span><span>S</span><span>D</span>
+            <span>L</span>
+            <span>M</span>
+            <span>M</span>
+            <span>J</span>
+            <span>V</span>
+            <span>S</span>
+            <span>D</span>
           </div>
 
+
           <div class="calendar-days" id="diasCalendario"></div>
+
 
           <div class="calendar-legend">
             <span><i></i> Seleccionable</span>
             <span class="past"><i></i> Fecha pasada</span>
             <span class="unavailable"><i></i> Sin atención</span>
           </div>
+
         </div>
 
         <input id="fecha" name="fecha" type="hidden">
+
         <p id="errorFecha" role="alert"></p>
+
       </section>
 
-      <section class="wizard-panel" data-panel="3" hidden>
-        <h2>03 Elige un horario</h2>
-        <p id="fechaHorario">Selecciona el horario que prefieres.</p>
 
-        <p id="estadoHorarios" class="booking-availability" aria-live="polite">
+      <!-- PASO 3: HORARIO -->
+      <section class="wizard-panel" data-panel="3" hidden>
+
+        <h2>03 Elige un horario</h2>
+
+        <p id="fechaHorario">
+          Selecciona el horario que prefieres.
+        </p>
+
+        <p
+          id="estadoHorarios"
+          class="booking-availability"
+          aria-live="polite">
           Selecciona una fecha para consultar los horarios.
         </p>
-        <div class="time-grid"
-             id="horariosDisponibles"
-             data-url="{% url 'consultar_horarios_disponibles' %}"></div>
+
+        <div
+          class="time-grid"
+          id="horariosDisponibles"
+          data-url="{% url 'consultar_horarios_disponibles' %}">
+        </div>
 
         <input id="hora" name="hora" type="hidden">
+
         <p id="errorHora" role="alert"></p>
+
       </section>
 
+
+      <!-- PASO 4: DATOS DEL CLIENTE -->
       <section class="wizard-panel" data-panel="4" hidden>
+
         <h2>04 Cuéntanos cómo contactarte</h2>
-        <p>Estos datos se usan para gestionar esta solicitud de reserva.</p>
+
+        <p>
+          Estos datos se usan para gestionar esta solicitud de reserva.
+        </p>
 
         <div class="field-grid">
+
           <div>
             <label class="field" for="cliente">Nombre completo *</label>
-            <input class="field-input" id="cliente" name="cliente" type="text" maxlength="120" autocomplete="name" value="{{ cliente }}" {% if usuario_autenticado %}readonly{% endif %} required>
+
+            <input
+              class="field-input"
+              id="cliente"
+              name="cliente"
+              type="text"
+              maxlength="120"
+              autocomplete="name"
+              value="{{ cliente }}"
+              {% if usuario_autenticado %}readonly{% endif %}
+              required
+            >
           </div>
+
 
           <div>
             <label class="field" for="correo">Correo electrónico *</label>
-            <input class="field-input" id="correo" name="correo" type="email" autocomplete="email" value="{{ correo }}" {% if usuario_autenticado %}readonly{% endif %} required>
+
+            <input
+              class="field-input"
+              id="correo"
+              name="correo"
+              type="email"
+              autocomplete="email"
+              value="{{ correo }}"
+              {% if usuario_autenticado %}readonly{% endif %}
+              required
+            >
           </div>
+
 
           <div>
             <label class="field" for="telefono">Teléfono *</label>
-            <input class="field-input" id="telefono" name="telefono" type="tel" maxlength="30" autocomplete="tel" value="{{ telefono }}" {% if telefono_de_cuenta %}readonly{% endif %} required>
+
+            <input
+              class="field-input"
+              id="telefono"
+              name="telefono"
+              type="tel"
+              maxlength="30"
+              autocomplete="tel"
+              value="{{ telefono }}"
+              {% if telefono_de_cuenta %}readonly{% endif %}
+              required
+            >
           </div>
+
 
           <div>
             <label class="field">Canal informativo</label>
+
             <div class="info-field">
               <span>Sin integración externa</span>
               <span aria-hidden="true">🔒</span>
             </div>
           </div>
+
         </div>
+
       </section>
 
+
+      <!-- PASO 5: RESUMEN -->
       <section class="wizard-panel" data-panel="5" hidden>
+
         <h2>05 Revisa y envía tu solicitud</h2>
-        <p>La reserva queda pendiente hasta que administración verifique el abono.</p>
+
+        <p>
+          La reserva queda pendiente hasta que administración
+          verifique el abono.
+        </p>
 
         <div class="summary">
-          <span>Servicio</span><strong id="resumenServicio">—</strong>
-          <span>Duración</span><strong id="resumenDuracion">—</strong>
-          <span>Fecha</span><strong id="resumenFecha">—</strong>
-          <span>Horario</span><strong id="resumenHora">—</strong>
-          <span>Cliente</span><strong id="resumenCliente">—</strong>
-          <span>Correo</span><strong id="resumenCorreo">—</strong>
-          <span>Teléfono</span><strong id="resumenTelefono">—</strong>
-          <span>Valor del servicio</span><strong id="resumenPrecio">—</strong>
-          <span>Abono (30%)</span>
+
+          <span>Servicio</span>
+          <strong id="resumenServicio">—</strong>
+
+          <span>Duración</span>
+          <strong id="resumenDuracion">—</strong>
+
+          <span>Fecha</span>
+          <strong id="resumenFecha">—</strong>
+
+          <span>Horario</span>
+          <strong id="resumenHora">—</strong>
+
+          <span>Cliente</span>
+          <strong id="resumenCliente">—</strong>
+
+          <span>Correo</span>
+          <strong id="resumenCorreo">—</strong>
+
+          <span>Teléfono</span>
+          <strong id="resumenTelefono">—</strong>
+
+          <span>Valor del servicio</span>
+          <strong id="resumenPrecio">—</strong>
+
+          <span>Abono ({{ porcentaje_abono }}%)</span>
           <strong id="resumenAbono">—</strong>
+
         </div>
+
 
         <div class="payment-note">
-        <h3>Sin pagos ni mensajería reales</h3>
-        <p>
-        La solicitud quedará pendiente hasta que se verifique el abono.
-        La cita se confirmará cuando administración revise el pago y el horario.
-        </p>
+
+          <h3>Sin pagos ni mensajería reales</h3>
+
+          <p>
+            La solicitud quedará pendiente hasta que se verifique el abono.
+            La cita se confirmará cuando administración revise el pago
+            y el horario.
+          </p>
+
         </div>
 
+
         <label class="acceptance">
-          <input type="checkbox" name="acepta_pendiente" required>
-          <span>Comprendo que la solicitud queda pendiente de abono y confirmación.</span>
+
+          <input
+            type="checkbox"
+            name="acepta_pendiente"
+            required
+          >
+
+          <span>
+            Comprendo que la solicitud queda pendiente de abono y confirmación.
+          </span>
+
         </label>
+
       </section>
 
+
+      <!-- BOTONES DE NAVEGACIÓN -->
       <div class="wizard-actions">
-        <button type="button" id="volverPaso" hidden>← Volver</button>
-        <button type="button" id="continuarPaso">Continuar →</button>
-        <button type="submit" id="enviarSolicitud" hidden>Enviar solicitud →</button>
+
+        <button
+          type="button"
+          id="volverPaso"
+          hidden>
+          ← Volver
+        </button>
+
+        <button
+          type="button"
+          id="continuarPaso">
+          Continuar →
+        </button>
+
+        <button
+          type="submit"
+          id="enviarSolicitud"
+          hidden>
+          Enviar solicitud →
+        </button>
+
       </div>
+
     </form>
+
   </main>
 
+
+  <!-- DATOS ENVIADOS DESDE DJANGO -->
   {{ dias_atencion|json_script:"dias-atencion-data" }}
   {{ fechas_bloqueadas|json_script:"fechas-bloqueadas-data" }}
+  {{ porcentaje_abono|json_script:"porcentaje-abono-data" }}
+
 
   <script>
-    const paneles = [...document.querySelectorAll("[data-panel]")];
-    const indicadores = [...document.querySelectorAll("[data-indicator]")];
+
+    const paneles = [
+      ...document.querySelectorAll("[data-panel]")
+    ];
+
+    const indicadores = [
+      ...document.querySelectorAll("[data-indicator]")
+    ];
+
     const botonVolver = document.getElementById("volverPaso");
     const botonContinuar = document.getElementById("continuarPaso");
     const botonEnviar = document.getElementById("enviarSolicitud");
+
     const formulario = document.getElementById("bookingForm");
     const fechaInput = document.getElementById("fecha");
     const horaInput = document.getElementById("hora");
-    const horariosContenedor = document.getElementById("horariosDisponibles");
-    const estadoHorarios = document.getElementById("estadoHorarios");
+
+    const horariosContenedor = document.getElementById(
+      "horariosDisponibles"
+    );
+
+    const estadoHorarios = document.getElementById(
+      "estadoHorarios"
+    );
+
     const diasAtencion = new Set(
-      JSON.parse(document.getElementById("dias-atencion-data").textContent)
+      JSON.parse(
+        document.getElementById("dias-atencion-data").textContent
+      )
     );
+
     const fechasBloqueadas = new Set(
-      JSON.parse(document.getElementById("fechas-bloqueadas-data").textContent)
+      JSON.parse(
+        document.getElementById("fechas-bloqueadas-data").textContent
+      )
     );
+
+    // Obtener el porcentaje configurado desde Django.
+    const porcentajeAbono = Number(
+      JSON.parse(
+        document.getElementById("porcentaje-abono-data").textContent
+      )
+    );
+
     const formatoPeso = new Intl.NumberFormat("es-CL");
+
     let pasoActual = 1;
     let solicitudDisponibilidad = 0;
     let horariosDisponibles = [];
 
+
+    // ======================================
+    // ACTUALIZAR RESUMEN Y PANEL LATERAL
+    // ======================================
+
     function actualizarResumen() {
-      const opcion = document.querySelector('input[name="servicio"]:checked');
-      const precio = opcion ? Number(opcion.dataset.precio) : null;
-      const abono = precio !== null ? Math.round(precio * 0.30) : null;
+
+      const opcion = document.querySelector(
+        'input[name="servicio"]:checked'
+      );
+
+      const precio = opcion
+        ? Number(opcion.dataset.precio)
+        : null;
+
+      // Mismo porcentaje y redondeo que utiliza Django.
+      const abono = precio !== null
+        ? Math.round((precio * porcentajeAbono) / 100)
+        : null;
+
       const fechaValor = fechaInput.value;
-      const fecha = fechaValor ? new Date(fechaValor + "T12:00:00") : null;
 
-      document.getElementById("resumenServicio").textContent = opcion ? opcion.dataset.nombre : "—";
-      document.getElementById("resumenDuracion").textContent = opcion ? opcion.dataset.duracion : "—";
+      const fecha = fechaValor
+        ? new Date(fechaValor + "T12:00:00")
+        : null;
+
+
+      // Información del resumen.
+      document.getElementById("resumenServicio").textContent =
+        opcion ? opcion.dataset.nombre : "—";
+
+      document.getElementById("resumenDuracion").textContent =
+        opcion ? opcion.dataset.duracion : "—";
+
       document.getElementById("resumenPrecio").textContent =
-        precio !== null ? "$" + formatoPeso.format(precio) : "—";
-        document.getElementById("resumenAbono").textContent =
-  abono !== null ? "$" + formatoPeso.format(abono) : "—";
+        precio !== null
+          ? "$" + formatoPeso.format(precio)
+          : "—";
 
-      document.getElementById("resumenFecha").textContent = fecha
-        ? fecha.toLocaleDateString("es-CL", {
-            weekday: "long",
-            day: "numeric",
-            month: "long",
-            year: "numeric",
-          })
-        : "—";
+      document.getElementById("resumenAbono").textContent =
+        abono !== null
+          ? "$" + formatoPeso.format(abono)
+          : "—";
 
-      document.getElementById("resumenHora").textContent = horaInput.value || "—";
+
+      document.getElementById("resumenFecha").textContent =
+        fecha
+          ? fecha.toLocaleDateString("es-CL", {
+              weekday: "long",
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+            })
+          : "—";
+
+
+      document.getElementById("resumenHora").textContent =
+        horaInput.value || "—";
+
       document.getElementById("resumenCliente").textContent =
         document.getElementById("cliente").value || "—";
+
       document.getElementById("resumenCorreo").textContent =
         document.getElementById("correo").value || "—";
+
       document.getElementById("resumenTelefono").textContent =
         document.getElementById("telefono").value || "—";
 
-      document.getElementById("asideServicio").textContent =
-        opcion ? opcion.dataset.nombre : "Selecciona un servicio";
-      document.getElementById("asideDuracion").textContent =
-        opcion ? opcion.dataset.duracion : "Duración por confirmar";
-      document.getElementById("asidePrecio").textContent =
-        precio !== null ? "$" + formatoPeso.format(precio) : "—";
-      document.getElementById("asideAbono").textContent =
-        abono !== null ? "$" + formatoPeso.format(abono) : "—";
-      if (opcion) document.getElementById("asideImagen").src = opcion.dataset.imagen;
 
-      document.getElementById("asideFecha").textContent = fecha
-        ? fecha.toLocaleDateString("es-CL", { day: "numeric", month: "short", year: "numeric" })
-        : "Por elegir";
-      document.getElementById("asideHora").textContent = horaInput.value || "Por elegir";
+      // Información del panel lateral.
+      document.getElementById("asideServicio").textContent =
+        opcion
+          ? opcion.dataset.nombre
+          : "Selecciona un servicio";
+
+      document.getElementById("asideDuracion").textContent =
+        opcion
+          ? opcion.dataset.duracion
+          : "Duración por confirmar";
+
+      document.getElementById("asidePrecio").textContent =
+        precio !== null
+          ? "$" + formatoPeso.format(precio)
+          : "—";
+
+      document.getElementById("asideAbono").textContent =
+        abono !== null
+          ? "$" + formatoPeso.format(abono)
+          : "—";
+
+      if (opcion) {
+        document.getElementById("asideImagen").src =
+          opcion.dataset.imagen;
+      }
+
+      document.getElementById("asideFecha").textContent =
+        fecha
+          ? fecha.toLocaleDateString("es-CL", {
+              day: "numeric",
+              month: "short",
+              year: "numeric",
+            })
+          : "Por elegir";
+
+      document.getElementById("asideHora").textContent =
+        horaInput.value || "Por elegir";
+
     }
 
+
+    // ======================================
+    // CAMBIAR PASO DEL FORMULARIO
+    // ======================================
+
     function mostrarPaso(numero) {
+
       pasoActual = numero;
-      if (numero !== 2) botonContinuar.disabled = false;
+
+      if (numero !== 2) {
+        botonContinuar.disabled = false;
+      }
 
       paneles.forEach(panel => {
         panel.hidden = Number(panel.dataset.panel) !== numero;
       });
 
       indicadores.forEach(item => {
-        item.classList.toggle("active", Number(item.dataset.indicator) === numero);
+        item.classList.toggle(
+          "active",
+          Number(item.dataset.indicator) === numero
+        );
       });
 
       botonVolver.hidden = numero === 1;
       botonContinuar.hidden = numero === 5;
       botonEnviar.hidden = numero !== 5;
 
+
       if (numero === 3) {
-        const fecha = fechaInput.value ? new Date(fechaInput.value + "T12:00:00") : null;
-        document.getElementById("fechaHorario").textContent = fecha
-          ? "Fecha seleccionada: " + fecha.toLocaleDateString("es-CL", {
-              weekday: "long",
-              day: "numeric",
-              month: "long",
-              year: "numeric",
-            })
-          : "Selecciona el horario que prefieres.";
+
+        const fecha = fechaInput.value
+          ? new Date(fechaInput.value + "T12:00:00")
+          : null;
+
+        document.getElementById("fechaHorario").textContent =
+          fecha
+            ? "Fecha seleccionada: " + fecha.toLocaleDateString(
+                "es-CL",
+                {
+                  weekday: "long",
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                }
+              )
+            : "Selecciona el horario que prefieres.";
+
       }
 
-      if (numero === 5) actualizarResumen();
+      if (numero === 5) {
+        actualizarResumen();
+      }
+
     }
 
+
+    // ======================================
+    // VALIDAR Y AVANZAR
+    // ======================================
+
     botonContinuar.addEventListener("click", () => {
-      const panel = document.querySelector(`[data-panel="${pasoActual}"]`);
+
+      const panel = document.querySelector(
+        `[data-panel="${pasoActual}"]`
+      );
+
       const invalido = panel.querySelector(":invalid");
 
       if (invalido) {
@@ -625,205 +1132,424 @@
       }
 
       if (pasoActual === 2 && !fechaInput.value) {
+
         document.getElementById("errorFecha").textContent =
           "Selecciona una fecha para continuar.";
+
         return;
       }
 
-      if (pasoActual === 2 && horariosDisponibles.length === 0) {
+      if (
+        pasoActual === 2
+        && horariosDisponibles.length === 0
+      ) {
+
         document.getElementById("errorFecha").textContent =
           "No hay horarios disponibles para esta fecha. Selecciona otra.";
+
         return;
       }
 
       if (pasoActual === 3 && !horaInput.value) {
+
         document.getElementById("errorHora").textContent =
           "Selecciona un horario para continuar.";
+
         return;
       }
 
       mostrarPaso(pasoActual + 1);
+
     });
 
-    botonVolver.addEventListener("click", () => mostrarPaso(pasoActual - 1));
+
+    botonVolver.addEventListener("click", () => {
+      mostrarPaso(pasoActual - 1);
+    });
+
+
     formulario.addEventListener("input", actualizarResumen);
     formulario.addEventListener("change", actualizarResumen);
 
+
+    // ======================================
+    // FORMATO DE PRECIOS DEL CATÁLOGO
+    // ======================================
+
     document.querySelectorAll(".service-price").forEach(element => {
-      element.textContent = "$" + formatoPeso.format(Number(element.dataset.price));
+
+      element.textContent =
+        "$" + formatoPeso.format(
+          Number(element.dataset.price)
+        );
+
     });
 
-    document.querySelectorAll('input[name="servicio"]').forEach(input => {
+
+    document.querySelectorAll(
+      'input[name="servicio"]'
+    ).forEach(input => {
+
       input.addEventListener("change", actualizarResumen);
+
     });
+
+
+    // ======================================
+    // SELECCIONAR HORARIO
+    // ======================================
 
     horariosContenedor.addEventListener("click", event => {
+
       const boton = event.target.closest("[data-hora]");
+
       if (!boton) return;
 
-      horariosContenedor.querySelectorAll(".time-slot").forEach(item => {
+      horariosContenedor.querySelectorAll(
+        ".time-slot"
+      ).forEach(item => {
         item.classList.remove("selected");
       });
+
       boton.classList.add("selected");
+
       horaInput.value = boton.dataset.hora;
+
       document.getElementById("errorHora").textContent = "";
+
       actualizarResumen();
+
     });
 
+
+    // ======================================
+    // CONSULTAR HORARIOS DISPONIBLES
+    // ======================================
+
     async function cargarHorarios(fecha) {
+
       const solicitud = ++solicitudDisponibilidad;
-      const servicio = document.querySelector('input[name="servicio"]:checked');
+
+      const servicio = document.querySelector(
+        'input[name="servicio"]:checked'
+      );
 
       horariosDisponibles = [];
       horaInput.value = "";
+
       horariosContenedor.replaceChildren();
+
       botonContinuar.disabled = true;
+
       estadoHorarios.classList.remove("error");
 
+
       if (!servicio) {
-        estadoHorarios.textContent = "Selecciona un servicio para consultar horarios.";
+
+        estadoHorarios.textContent =
+          "Selecciona un servicio para consultar horarios.";
+
         document.getElementById("errorFecha").textContent =
           "Selecciona un servicio antes de elegir una fecha.";
+
         return;
       }
 
-      estadoHorarios.textContent = "Consultando horarios disponibles…";
+
+      estadoHorarios.textContent =
+        "Consultando horarios disponibles…";
+
+
       try {
-        const url = new URL(horariosContenedor.dataset.url, window.location.origin);
+
+        const url = new URL(
+          horariosContenedor.dataset.url,
+          window.location.origin
+        );
+
         url.searchParams.set("fecha", fecha);
         url.searchParams.set("servicio", servicio.value);
+
         const respuesta = await fetch(url, {
-          headers: { "Accept": "application/json" },
+          headers: {
+            "Accept": "application/json",
+          },
         });
 
         if (!respuesta.ok) {
-          throw new Error(`No se pudo consultar la disponibilidad (${respuesta.status}).`);
+          throw new Error(
+            `No se pudo consultar la disponibilidad (${respuesta.status}).`
+          );
         }
 
         const datos = await respuesta.json();
-        if (solicitud !== solicitudDisponibilidad) return;
+
+        if (solicitud !== solicitudDisponibilidad) {
+          return;
+        }
 
         horariosDisponibles = datos.horarios;
+
         horariosDisponibles.forEach(horario => {
+
           const boton = document.createElement("button");
+
           boton.className = "time-slot";
           boton.type = "button";
           boton.dataset.hora = horario;
           boton.textContent = horario;
+
           horariosContenedor.appendChild(boton);
+
         });
 
+
         if (horariosDisponibles.length) {
-          estadoHorarios.textContent = "Selecciona uno de los horarios disponibles.";
+
+          estadoHorarios.textContent =
+            "Selecciona uno de los horarios disponibles.";
+
           document.getElementById("errorFecha").textContent = "";
+
           botonContinuar.disabled = false;
+
         } else {
-          estadoHorarios.textContent = "No hay horarios disponibles para esta fecha.";
+
+          estadoHorarios.textContent =
+            "No hay horarios disponibles para esta fecha.";
+
           estadoHorarios.classList.add("error");
+
           document.getElementById("errorFecha").textContent =
             "No hay horarios disponibles para esta fecha. Selecciona otra.";
+
         }
+
       } catch (error) {
-        if (solicitud !== solicitudDisponibilidad) return;
+
+        if (solicitud !== solicitudDisponibilidad) {
+          return;
+        }
+
         estadoHorarios.textContent =
           "No se pudieron cargar los horarios. Intenta seleccionar la fecha nuevamente.";
+
         estadoHorarios.classList.add("error");
-        document.getElementById("errorFecha").textContent = error.message;
+
+        document.getElementById("errorFecha").textContent =
+          error.message;
+
       }
+
     }
 
-    document.querySelectorAll('input[name="servicio"]').forEach(input => {
+
+    // Si se cambia el servicio después de seleccionar la fecha,
+    // se vuelve a consultar la disponibilidad.
+    document.querySelectorAll(
+      'input[name="servicio"]'
+    ).forEach(input => {
+
       input.addEventListener("change", () => {
-        if (fechaInput.value) cargarHorarios(fechaInput.value);
+
+        if (fechaInput.value) {
+          cargarHorarios(fechaInput.value);
+        }
+
       });
+
     });
 
+
+    // ======================================
+    // CALENDARIO
+    // ======================================
+
     const hoy = new Date();
+
     hoy.setHours(0, 0, 0, 0);
 
-    let mesVisible = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
+    let mesVisible = new Date(
+      hoy.getFullYear(),
+      hoy.getMonth(),
+      1
+    );
 
-    const diasCalendario = document.getElementById("diasCalendario");
-    const mesActual = document.getElementById("mesActual");
+    const diasCalendario = document.getElementById(
+      "diasCalendario"
+    );
+
+    const mesActual = document.getElementById(
+      "mesActual"
+    );
+
 
     function fechaISO(fecha) {
-      return `${fecha.getFullYear()}-${String(fecha.getMonth() + 1).padStart(2, "0")}-${String(fecha.getDate()).padStart(2, "0")}`;
+
+      return `${fecha.getFullYear()}-${String(
+        fecha.getMonth() + 1
+      ).padStart(2, "0")}-${String(
+        fecha.getDate()
+      ).padStart(2, "0")}`;
+
     }
 
+
     function dibujarCalendario() {
-      mesActual.textContent = mesVisible.toLocaleDateString("es-CL", {
-        month: "long",
-        year: "numeric",
-      });
+
+      mesActual.textContent = mesVisible.toLocaleDateString(
+        "es-CL",
+        {
+          month: "long",
+          year: "numeric",
+        }
+      );
 
       diasCalendario.replaceChildren();
 
-      const primerDia = new Date(mesVisible.getFullYear(), mesVisible.getMonth(), 1);
+      const primerDia = new Date(
+        mesVisible.getFullYear(),
+        mesVisible.getMonth(),
+        1
+      );
+
       const cantidadDias = new Date(
         mesVisible.getFullYear(),
         mesVisible.getMonth() + 1,
         0
       ).getDate();
+
       const espacios = (primerDia.getDay() + 6) % 7;
 
+
       for (let i = 0; i < espacios; i++) {
+
         const espacio = document.createElement("span");
+
         espacio.className = "calendar-empty";
+
         diasCalendario.appendChild(espacio);
+
       }
 
+
       for (let dia = 1; dia <= cantidadDias; dia++) {
-        const fecha = new Date(mesVisible.getFullYear(), mesVisible.getMonth(), dia);
+
+        const fecha = new Date(
+          mesVisible.getFullYear(),
+          mesVisible.getMonth(),
+          dia
+        );
+
         const valor = fechaISO(fecha);
+
         const boton = document.createElement("button");
 
         boton.type = "button";
         boton.className = "calendar-day";
         boton.textContent = dia;
         boton.dataset.fecha = valor;
-        const diaSemana = (fecha.getDay() + 6) % 7;
-        const sinAtencion = !diasAtencion.has(diaSemana) || fechasBloqueadas.has(valor);
-        boton.disabled = fecha < hoy || sinAtencion;
-        if (sinAtencion) {
-          boton.classList.add("unavailable");
-          boton.title = "No hay atención disponible este día.";
-        }
-        boton.setAttribute("aria-pressed", String(valor === fechaInput.value));
 
-        if (valor === fechaInput.value) boton.classList.add("selected");
+        const diaSemana = (fecha.getDay() + 6) % 7;
+
+        const sinAtencion =
+          !diasAtencion.has(diaSemana)
+          || fechasBloqueadas.has(valor);
+
+        boton.disabled =
+          fecha < hoy || sinAtencion;
+
+        if (sinAtencion) {
+
+          boton.classList.add("unavailable");
+
+          boton.title =
+            "No hay atención disponible este día.";
+
+        }
+
+        boton.setAttribute(
+          "aria-pressed",
+          String(valor === fechaInput.value)
+        );
+
+        if (valor === fechaInput.value) {
+          boton.classList.add("selected");
+        }
 
         diasCalendario.appendChild(boton);
+
       }
 
+
       document.getElementById("mesAnterior").disabled =
-        mesVisible.getFullYear() === hoy.getFullYear() &&
-        mesVisible.getMonth() === hoy.getMonth();
+        mesVisible.getFullYear() === hoy.getFullYear()
+        && mesVisible.getMonth() === hoy.getMonth();
+
     }
 
+
+    // Seleccionar fecha del calendario.
     diasCalendario.addEventListener("click", event => {
+
       const boton = event.target.closest("[data-fecha]");
-      if (!boton || boton.disabled) return;
+
+      if (!boton || boton.disabled) {
+        return;
+      }
 
       fechaInput.value = boton.dataset.fecha;
+
       document.getElementById("errorFecha").textContent = "";
+
       dibujarCalendario();
+
       actualizarResumen();
+
       cargarHorarios(fechaInput.value);
+
     });
 
+
+    // Mes anterior.
     document.getElementById("mesAnterior").addEventListener("click", () => {
-      mesVisible = new Date(mesVisible.getFullYear(), mesVisible.getMonth() - 1, 1);
+
+      mesVisible = new Date(
+        mesVisible.getFullYear(),
+        mesVisible.getMonth() - 1,
+        1
+      );
+
       dibujarCalendario();
+
     });
 
+
+    // Mes siguiente.
     document.getElementById("mesSiguiente").addEventListener("click", () => {
-      mesVisible = new Date(mesVisible.getFullYear(), mesVisible.getMonth() + 1, 1);
+
+      mesVisible = new Date(
+        mesVisible.getFullYear(),
+        mesVisible.getMonth() + 1,
+        1
+      );
+
       dibujarCalendario();
+
     });
+
+
+    // ======================================
+    // INICIALIZACIÓN
+    // ======================================
 
     dibujarCalendario();
+
     actualizarResumen();
+
     mostrarPaso(1);
+
   </script>
+
 </body>
 </html>

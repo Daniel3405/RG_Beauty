@@ -14,7 +14,10 @@ class Command(BaseCommand):
             codename__in=codigos,
         )
 
-        encontrados = set(permisos.values_list("codename", flat=True))
+        encontrados = set(
+            permisos.values_list("codename", flat=True)
+        )
+
         faltantes = set(codigos) - encontrados
 
         if faltantes:
@@ -40,18 +43,22 @@ class Command(BaseCommand):
                 "Ejecuta primero las migraciones."
             )
 
+        # Permisos para administrar usuarios y grupos.
         permisos_gestion_usuarios = self.obtener_permisos(
             "auth",
             [
                 "view_user",
                 "add_user",
                 "change_user",
+                "delete_user",
                 "view_group",
                 "add_group",
                 "change_group",
+                "delete_group",
             ],
         )
 
+        # Permisos de consulta para la asistente.
         permisos_asistente = self.obtener_permisos(
             APP_LABEL,
             [
@@ -59,9 +66,12 @@ class Command(BaseCommand):
                 "view_perfilcliente",
                 "view_servicio",
                 "view_horarioatencion",
+                "view_bloqueohorario",
+                "view_configuracionpago",
             ],
         )
 
+        # Configuración de los cuatro roles.
         roles = {
             "Dueña-administradora": (
                 permisos_app + permisos_gestion_usuarios
@@ -72,7 +82,9 @@ class Command(BaseCommand):
         }
 
         for nombre, permisos in roles.items():
-            grupo, creado = Group.objects.get_or_create(name=nombre)
+            grupo, creado = Group.objects.get_or_create(
+                name=nombre
+            )
 
             grupo.permissions.set(permisos)
 

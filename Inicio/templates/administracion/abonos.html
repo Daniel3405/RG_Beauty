@@ -1,4 +1,3 @@
-
 {% load static %}
 
 <!DOCTYPE html>
@@ -12,6 +11,7 @@
 
     <link rel="stylesheet"
           href="{% static 'inicio/css/administracion.css' %}">
+
     <script src="{% static 'inicio/js/validacionInline.js' %}" defer></script>
 </head>
 
@@ -61,19 +61,29 @@
                 Abonos
             </a>
 
-            <a href="{% url 'gestion_notificaciones' %}" class="sidebar-link">
+            <a href="{% url 'gestion_notificaciones' %}"
+               class="sidebar-link">
                 <span class="sidebar-icon">♧</span>
                 Notificaciones
             </a>
 
-        <a href="{% url 'gestion_servicios' %}"
-              class="sidebar-link">
-             <span class="sidebar-icon">⚙</span>
-            Servicios y horarios
-        </a>
+            <a href="{% url 'gestion_servicios' %}"
+               class="sidebar-link">
+                <span class="sidebar-icon">⚙</span>
+                Servicios y horarios
+            </a>
+
+            {% if perms.auth.view_user %}
+                <a href="{% url 'gestion_usuarios' %}"
+                   class="sidebar-link">
+                    <span class="sidebar-icon">●</span>
+                    Gestión de usuarios
+                </a>
+            {% endif %}
 
         </nav>
 
+        <!-- PERFIL Y CIERRE DE SESIÓN -->
         <div class="sidebar-bottom">
 
             <div class="sidebar-profile">
@@ -81,7 +91,16 @@
 
                 <div>
                     <strong>{{ user.first_name|default:user.username }}</strong>
-                    <small>Administradora</small>
+
+                    <small>
+                        {% if perms.auth.view_user %}
+                            Dueña-administradora
+                        {% elif perms.Inicio.change_reserva %}
+                            Administradora
+                        {% else %}
+                            Asistente
+                        {% endif %}
+                    </small>
                 </div>
             </div>
 
@@ -123,11 +142,23 @@
             <section class="admin-welcome">
 
                 <div>
-                    <h2>Gestión de abonos</h2>
+                    <h2>
+                        {% if perms.Inicio.change_configuracionpago %}
+                            Gestión de abonos
+                        {% else %}
+                            Consulta de abonos
+                        {% endif %}
+                    </h2>
 
                     <p>
-                        Administra los montos y la información
+                        Consulta los montos y la información
                         de pago de RG Beauty.
+
+                        {% if perms.Inicio.change_configuracionpago %}
+                            Puedes administrar y actualizar la configuración.
+                        {% else %}
+                            Puedes consultar la información, pero no modificarla.
+                        {% endif %}
                     </p>
                 </div>
 
@@ -137,7 +168,8 @@
             <!-- MENSAJES -->
             {% if messages %}
                 {% for message in messages %}
-                    <div class="agenda-message {{ message.tags }}" role="{% if message.tags == 'error' %}alert{% else %}status{% endif %}">
+                    <div class="agenda-message {{ message.tags }}"
+                         role="{% if message.tags == 'error' %}alert{% else %}status{% endif %}">
                         {{ message }}
                     </div>
                 {% endfor %}
@@ -164,20 +196,20 @@
 
                 <article class="admin-stat-card">
 
-                    <div class="stat-icon green">$</div>
+                    <div class="stat-icon green">%</div>
 
                     <div class="stat-info">
-                        <small>Monto configurado</small>
+                        <small>Porcentaje de abono</small>
 
                         <strong>
                             {% if configuracion_pago %}
-                                ${{ configuracion_pago.monto_abono }}
+                                {{ configuracion_pago.porcentaje_abono }}%
                             {% else %}
-                                No configurado
+                                30%
                             {% endif %}
                         </strong>
 
-                        <span>Monto general del abono</span>
+                        <span>Porcentaje aplicado a nuevas reservas</span>
                     </div>
 
                 </article>
@@ -194,7 +226,7 @@
                         <h3>Configuración de pagos</h3>
 
                         <p>
-                            Define las condiciones de abono
+                            Información de las condiciones de abono
                             para las reservas.
                         </p>
                     </div>
@@ -210,25 +242,36 @@
 
                         <div class="abonos-form-grid">
 
+                            <!-- PORCENTAJE DEL ABONO -->
                             <div class="abonos-field">
 
-                                <label for="monto_abono">
-                                    Monto del abono (CLP)
+                                <label for="porcentaje_abono">
+                                    Porcentaje del abono (%)
                                 </label>
 
                                 <input
                                     type="number"
-                                    id="monto_abono"
-                                    name="monto_abono"
-                                    min="0"
+                                    id="porcentaje_abono"
+                                    name="porcentaje_abono"
+                                    min="1"
+                                    max="100"
                                     step="1"
                                     required
-                                    value="{% if configuracion_pago %}{{ configuracion_pago.monto_abono }}{% else %}0{% endif %}"
+                                    value="{% if configuracion_pago %}{{ configuracion_pago.porcentaje_abono }}{% else %}30{% endif %}"
+                                    {% if not perms.Inicio.change_configuracionpago %}
+                                        readonly
+                                    {% endif %}
                                 >
+
+                                <small>
+                                    Porcentaje del precio del servicio que deberá pagar
+                                    el cliente para reservar.
+                                </small>
 
                             </div>
 
 
+                            <!-- FORMA DE PAGO -->
                             <div class="abonos-field">
 
                                 <label for="forma_pago">
@@ -242,6 +285,9 @@
                                     maxlength="60"
                                     placeholder="Ejemplo: Transferencia bancaria"
                                     value="{{ configuracion_pago.forma_pago|default:'' }}"
+                                    {% if not perms.Inicio.change_configuracionpago %}
+                                        readonly
+                                    {% endif %}
                                 >
 
                             </div>
@@ -249,6 +295,7 @@
                         </div>
 
 
+                        <!-- INSTRUCCIONES -->
                         <div class="abonos-field">
 
                             <label for="instrucciones">
@@ -260,15 +307,31 @@
                                 name="instrucciones"
                                 rows="4"
                                 placeholder="Escribe las instrucciones que deben seguir los clientes."
+                                {% if not perms.Inicio.change_configuracionpago %}
+                                    readonly
+                                {% endif %}
                             >{{ configuracion_pago.instrucciones|default:'' }}</textarea>
 
                         </div>
 
 
-                        <button type="submit"
-                                class="admin-primary-button">
-                            Guardar configuración
-                        </button>
+                        <!-- BOTON EXCLUSIVO DE ADMINISTRACION -->
+
+                        {% if perms.Inicio.change_configuracionpago %}
+
+                            <button type="submit"
+                                    class="admin-primary-button">
+                                Guardar configuración
+                            </button>
+
+                        {% else %}
+
+                            <div class="agenda-message">
+                                Modo de consulta: puedes revisar la configuración
+                                de pagos, pero no modificarla.
+                            </div>
+
+                        {% endif %}
 
                     </form>
 
