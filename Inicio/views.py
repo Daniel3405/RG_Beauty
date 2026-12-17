@@ -1,9 +1,8 @@
-
 from datetime import date, time
 
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.models import User
+from django.contrib.auth.models import Group, User
 from django.db import IntegrityError, transaction
 from django.http import JsonResponse
 from django.shortcuts import redirect, render
@@ -12,21 +11,19 @@ from django.utils.dateparse import parse_date
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_GET, require_POST
 
-from .availability import (
-    DIAS_ATENCION_POR_DEFECTO,
-    calcular_horarios_disponibles,
-)
+from .availability import calcular_horarios_disponibles
 from .forms import InicioSesionForm, RegistroClienteForm
 from .models import (
     BloqueoHorario,
     ConfiguracionPago,
     Reserva,
     Servicio,
+    HorarioAtencion,
 )
 
 
 def inicio(request):
-    return render(request, "inicio/inicio.html")
+    return render(request, "inicio/Inicio.html")
 
 
 INFO_CATALOGO_SERVICIOS = {
@@ -162,7 +159,6 @@ def servicios(request):
     )
 
 
-
 def sobreNosotros(request):
     return render(request, "inicio/sobre_nosotros.html")
 
@@ -195,12 +191,21 @@ def MiCuenta(request):
     )
 
 
+def redireccion_por_rol(usuario):
+    if usuario.groups.filter(
+        name__in=["Dueña-administradora", "Administradora"]
+    ).exists():
+        return redirect("panel_administracion")
+
+    if usuario.groups.filter(name="Asistente").exists():
+        return redirect("gestion_reservas")
+
+    return redirect("mi_cuenta")
+
+
 def iniciar_sesion(request):
     if request.user.is_authenticated:
-        if request.user.is_staff:
-            return redirect("panel_administracion")
-
-        return redirect("mi_cuenta")
+        return redireccion_por_rol(request.user)
 
     form = InicioSesionForm(request.POST or None)
 
@@ -209,11 +214,8 @@ def iniciar_sesion(request):
         password = form.cleaned_data["password"]
 
         usuario = None
-
-        # Buscar cuentas utilizando el correo electrónico.
         cuentas = User.objects.filter(email__iexact=correo)
 
-        # Comprobar la contraseña de cada cuenta encontrada.
         for cuenta in cuentas:
             usuario = authenticate(
                 request,
@@ -229,6 +231,7 @@ def iniciar_sesion(request):
                 None,
                 "El correo o la contraseña no son correctos."
             )
+
         else:
             login(request, usuario)
 
@@ -241,10 +244,7 @@ def iniciar_sesion(request):
             ):
                 return redirect(destino)
 
-            if usuario.is_staff:
-                return redirect("panel_administracion")
-
-            return redirect("mi_cuenta")
+            return redireccion_por_rol(usuario)
 
     return render(
         request,
@@ -263,6 +263,12 @@ def registrarse(request):
         try:
             with transaction.atomic():
                 usuario = form.save()
+
+                grupo_cliente, _ = Group.objects.get_or_create(
+                    name="Cliente"
+                )
+
+                usuario.groups.add(grupo_cliente)
 
         except IntegrityError:
             form.add_error(
@@ -314,6 +320,7 @@ def consultar_horarios_disponibles(request):
         nombre=nombre_servicio,
         activo=True,
     ).first()
+
     if servicio is None:
         return JsonResponse(
             {"error": "Selecciona un servicio válido."},
@@ -324,16 +331,27 @@ def consultar_horarios_disponibles(request):
         fecha,
         servicio.duracion_minutos,
     )
+
     return JsonResponse({
-        "horarios": [horario.strftime("%H:%M") for horario in horarios],
+        "horarios": [
+            horario.strftime("%H:%M")
+            for horario in horarios
+        ],
     })
 
 
 def agendar(request):
+
     # Obtener la configuración de pagos.
     configuracion = ConfiguracionPago.objects.first()
 
-    # Comprobar si el usuario inició sesión.
+    # Porcentaje vigente para esta solicitud.
+    porcentaje_abono = (
+        configuracion.porcentaje_abono
+        if configuracion
+        else 30
+    )
+
     usuario_autenticado = request.user.is_authenticated
 
     perfil_cliente = (
@@ -342,12 +360,10 @@ def agendar(request):
         else None
     )
 
-    # Obtener los servicios activos desde la base de datos.
     servicios_db = Servicio.objects.filter(
         activo=True
     ).order_by("orden", "nombre")
 
-    # Preparar los servicios para mostrarlos en las tarjetas.
     servicios_visuales = [
         {
             "nombre": servicio.nombre,
@@ -360,16 +376,23 @@ def agendar(request):
         for servicio in servicios_db
     ]
 
-    # Datos que se enviarán a la plantilla.
     contexto = {
         "servicios": servicios_db,
         "servicios_visuales": servicios_visuales,
         "servicio_seleccionado": request.GET.get("servicio", ""),
         "configuracion": configuracion,
+        "porcentaje_abono": porcentaje_abono,
         "error": "",
         "usuario_autenticado": usuario_autenticado,
         "telefono_de_cuenta": perfil_cliente is not None,
-        "dias_atencion": list(DIAS_ATENCION_POR_DEFECTO),
+        "dias_atencion": list(
+            HorarioAtencion.objects.filter(
+                activo=True
+            ).values_list(
+                "dia_semana",
+                flat=True
+            ).distinct()
+        ),
         "fechas_bloqueadas": [
             fecha.isoformat()
             for fecha in BloqueoHorario.objects.filter(
@@ -379,43 +402,27 @@ def agendar(request):
         ],
     }
 
-    # Si el usuario inició sesión, utilizar sus datos de cuenta.
     if usuario_autenticado:
-        contexto.update(
-            {
-                "cliente": (
-                    request.user.get_full_name().strip()
-                    or request.user.email
-                ),
-                "correo": request.user.email,
-                "telefono": (
-                    perfil_cliente.telefono
-                    if perfil_cliente
-                    else request.POST.get("telefono", "").strip()
-                ),
-            }
-        )
+        contexto.update({
+            "cliente": (
+                request.user.get_full_name().strip()
+                or request.user.email
+            ),
+            "correo": request.user.email,
+            "telefono": (
+                perfil_cliente.telefono
+                if perfil_cliente
+                else request.POST.get("telefono", "").strip()
+            ),
+        })
 
-    # Si no inició sesión, obtener los datos del formulario.
     else:
-        contexto.update(
-            {
-                "cliente": request.POST.get(
-                    "cliente",
-                    ""
-                ).strip(),
-                "correo": request.POST.get(
-                    "correo",
-                    ""
-                ).strip(),
-                "telefono": request.POST.get(
-                    "telefono",
-                    ""
-                ).strip(),
-            }
-        )
+        contexto.update({
+            "cliente": request.POST.get("cliente", "").strip(),
+            "correo": request.POST.get("correo", "").strip(),
+            "telefono": request.POST.get("telefono", "").strip(),
+        })
 
-    # Mostrar la página de agendamiento cuando se ingresa por GET.
     if request.method == "GET":
         return render(
             request,
@@ -423,21 +430,17 @@ def agendar(request):
             contexto,
         )
 
-    # Obtener los datos enviados por el formulario.
     datos = request.POST
 
     cliente = contexto["cliente"]
     correo = contexto["correo"]
     telefono = contexto["telefono"]
 
-    # Buscar el servicio seleccionado en la base de datos.
-    # Solo se permiten servicios que estén activos.
     servicio = Servicio.objects.filter(
         nombre=datos.get("servicio", ""),
         activo=True,
     ).first()
 
-    # Convertir la fecha y la hora recibidas.
     try:
         fecha_reserva = date.fromisoformat(
             datos.get("fecha", "")
@@ -451,7 +454,6 @@ def agendar(request):
         fecha_reserva = None
         hora_reserva = None
 
-    # Validar los datos de la reserva.
     if not servicio:
         contexto["error"] = "Selecciona un servicio válido."
 
@@ -474,6 +476,7 @@ def agendar(request):
         contexto["error"] = (
             "Confirma que entiendes que la reserva queda pendiente."
         )
+
     elif hora_reserva not in calcular_horarios_disponibles(
         fecha_reserva,
         servicio.duracion_minutos,
@@ -482,7 +485,6 @@ def agendar(request):
             "Ese día u horario no está disponible. Elige otro."
         )
 
-    # Si existe algún error, volver a mostrar el formulario.
     if contexto["error"]:
         contexto["servicio_seleccionado"] = datos.get(
             "servicio",
@@ -495,7 +497,11 @@ def agendar(request):
             contexto,
         )
 
-    # Crear la reserva utilizando los datos del servicio de la base de datos.
+    # Calcular el monto con el porcentaje vigente.
+    monto_abono = (
+        servicio.precio * porcentaje_abono + 50
+    ) // 100
+
     try:
         with transaction.atomic():
             reserva = Reserva.objects.create(
@@ -506,7 +512,7 @@ def agendar(request):
                 valor_servicio=servicio.precio,
                 fecha=fecha_reserva,
                 hora=hora_reserva,
-               monto_abono=(servicio.precio * 30 + 50) // 100,
+                monto_abono=monto_abono,
             )
 
     except IntegrityError:
@@ -525,7 +531,6 @@ def agendar(request):
             contexto,
         )
 
-    # Mostrar la confirmación de recepción de la solicitud.
     return render(
         request,
         "inicio/reserva_recibida.html",

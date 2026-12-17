@@ -1,12 +1,28 @@
+from datetime import timedelta
+
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
-from django.db.models import Q
+from django.contrib.auth.decorators import (
+    login_required,
+    permission_required,
+)
+from django.db.models import (
+    Q,
+    Count,
+    IntegerField,
+    OuterRef,
+    Subquery,
+    Value,
+)
+from django.db.models.functions import Coalesce
 from django.http import HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.dateparse import parse_date
 from django.views.decorators.http import require_POST
-from datetime import timedelta
+
+from django.contrib.auth.models import Group, User
+from django.db import transaction
+
 from .models import (
     Reserva,
     ConfiguracionPago,
@@ -15,13 +31,12 @@ from .models import (
     HorarioAtencion,
     BloqueoHorario,
 )
+
 from .admin_forms import (
     BloqueoHorarioForm,
     HorarioAtencionForm,
     ServicioForm,
 )
-from django.db.models import Count, IntegerField, OuterRef, Subquery, Value
-from django.db.models.functions import Coalesce
 
 
 # ==========================================
@@ -29,40 +44,40 @@ from django.db.models.functions import Coalesce
 # ==========================================
 
 @login_required(login_url="iniciar_sesion")
+@permission_required(
+    ("Inicio.view_reserva", "Inicio.view_configuracionpago"),
+    raise_exception=True,
+)
 def panel_administracion(request):
-
-    if not request.user.is_staff:
-        return HttpResponseForbidden(
-            "No tienes permisos para acceder a esta sección."
-        )
 
     reservas = Reserva.objects.all()
     hoy = timezone.localdate()
-
-    total_reservas = reservas.count()
-    reservas_pendientes = reservas.filter(estado="pendiente").count()
-    reservas_confirmadas = reservas.filter(estado="confirmada").count()
-    reservas_rechazadas = reservas.filter(estado="rechazada").count()
-    reservas_hoy = reservas.filter(fecha=hoy).count()
-
-    ultimas_reservas = reservas.order_by("-fecha_creacion")[:8]
-
     configuracion_pago = ConfiguracionPago.objects.first()
 
     contexto = {
-        "total_reservas": total_reservas,
-        "reservas_pendientes": reservas_pendientes,
-        "reservas_confirmadas": reservas_confirmadas,
-        "reservas_rechazadas": reservas_rechazadas,
-        "reservas_hoy": reservas_hoy,
-        "ultimas_reservas": ultimas_reservas,
+        "total_reservas": reservas.count(),
+        "reservas_pendientes": reservas.filter(
+            estado="pendiente"
+        ).count(),
+        "reservas_confirmadas": reservas.filter(
+            estado="confirmada"
+        ).count(),
+        "reservas_rechazadas": reservas.filter(
+            estado="rechazada"
+        ).count(),
+        "reservas_hoy": reservas.filter(
+            fecha=hoy
+        ).count(),
+        "ultimas_reservas": reservas.order_by(
+            "-fecha_creacion"
+        )[:8],
         "configuracion_pago": configuracion_pago,
     }
 
     return render(
         request,
         "administracion/dashboard.html",
-        contexto
+        contexto,
     )
 
 
@@ -70,35 +85,30 @@ def panel_administracion(request):
 # GESTIÓN DE AGENDA
 # ==========================================
 
-
 @login_required(login_url="iniciar_sesion")
+@permission_required("Inicio.view_reserva", raise_exception=True)
 def gestion_reservas(request):
-
-    if not request.user.is_staff:
-        return HttpResponseForbidden(
-            "No tienes permisos para acceder a esta sección."
-        )
 
     hoy = timezone.localdate()
 
-    # Obtener filtros
     busqueda = request.GET.get("q", "").strip()
     estado = request.GET.get("estado", "").strip()
     servicio = request.GET.get("servicio", "").strip()
     vista = request.GET.get("vista", "dia")
     fecha_parametro = request.GET.get("fecha", "")
 
-    # Validar vista
     if vista not in ["dia", "semana", "mes"]:
         vista = "dia"
 
-    # Validar fecha
-    fecha_base = parse_date(fecha_parametro) if fecha_parametro else hoy
+    fecha_base = (
+        parse_date(fecha_parametro)
+        if fecha_parametro
+        else hoy
+    )
 
     if not fecha_base:
         fecha_base = hoy
 
-    # Definir rango de fechas
     if vista == "dia":
         inicio = fecha_base
         fin = inicio + timedelta(days=1)
@@ -107,7 +117,9 @@ def gestion_reservas(request):
         fecha_siguiente = fecha_base + timedelta(days=1)
 
     elif vista == "semana":
-        inicio = fecha_base - timedelta(days=fecha_base.weekday())
+        inicio = fecha_base - timedelta(
+            days=fecha_base.weekday()
+        )
         fin = inicio + timedelta(days=7)
 
         fecha_anterior = fecha_base - timedelta(days=7)
@@ -115,7 +127,9 @@ def gestion_reservas(request):
 
     else:
         inicio = fecha_base.replace(day=1)
-        fin = (inicio.replace(day=28) + timedelta(days=4)).replace(day=1)
+        fin = (
+            inicio.replace(day=28) + timedelta(days=4)
+        ).replace(day=1)
 
         fecha_anterior = (
             inicio - timedelta(days=1)
@@ -123,22 +137,19 @@ def gestion_reservas(request):
 
         fecha_siguiente = fin
 
-    # Consultar reservas dentro del rango
     reservas = Reserva.objects.filter(
         fecha__gte=inicio,
-        fecha__lt=fin
+        fecha__lt=fin,
     )
 
-    # Buscar por cliente, correo, teléfono o servicio
     if busqueda:
         reservas = reservas.filter(
-            Q(cliente__icontains=busqueda) |
-            Q(correo__icontains=busqueda) |
-            Q(telefono__icontains=busqueda) |
-            Q(servicio__icontains=busqueda)
+            Q(cliente__icontains=busqueda)
+            | Q(correo__icontains=busqueda)
+            | Q(telefono__icontains=busqueda)
+            | Q(servicio__icontains=busqueda)
         )
 
-    # Filtrar por estado
     estados_validos = dict(Reserva.ESTADOS)
 
     if estado in estados_validos:
@@ -146,7 +157,6 @@ def gestion_reservas(request):
     else:
         estado = ""
 
-    # Filtrar por servicio
     servicios_disponibles = (
         Reserva.objects.order_by("servicio")
         .values_list("servicio", flat=True)
@@ -160,7 +170,6 @@ def gestion_reservas(request):
 
     reservas = reservas.order_by("fecha", "hora")
 
-    # Seleccionar una reserva para mostrar sus detalles
     seleccion = request.GET.get("seleccion", "")
     reserva_seleccionada = None
 
@@ -192,56 +201,7 @@ def gestion_reservas(request):
     return render(
         request,
         "administracion/reservas.html",
-        contexto
-    )
-
-
-    reservas = Reserva.objects.all().order_by("fecha", "hora")
-
-    # Obtener criterios de búsqueda
-    busqueda = request.GET.get("q", "").strip()
-    estado = request.GET.get("estado", "").strip()
-    fecha = request.GET.get("fecha", "").strip()
-
-    # Buscar por cliente, correo, teléfono o servicio
-    if busqueda:
-        reservas = reservas.filter(
-            Q(cliente__icontains=busqueda) |
-            Q(correo__icontains=busqueda) |
-            Q(telefono__icontains=busqueda) |
-            Q(servicio__icontains=busqueda)
-        )
-
-    # Filtrar por estado
-    estados_validos = dict(Reserva.ESTADOS)
-
-    if estado in estados_validos:
-        reservas = reservas.filter(estado=estado)
-    else:
-        estado = ""
-
-    # Filtrar por fecha
-    if fecha:
-        fecha_validada = parse_date(fecha)
-
-        if fecha_validada:
-            reservas = reservas.filter(fecha=fecha_validada)
-        else:
-            fecha = ""
-
-    contexto = {
-        "reservas": reservas,
-        "estados": Reserva.ESTADOS,
-        "busqueda": busqueda,
-        "estado_seleccionado": estado,
-        "fecha_seleccionada": fecha,
-        "total_reservas": reservas.count(),
-    }
-
-    return render(
-        request,
-        "administracion/reservas.html",
-        contexto
+        contexto,
     )
 
 
@@ -250,15 +210,14 @@ def gestion_reservas(request):
 # ==========================================
 
 @login_required(login_url="iniciar_sesion")
+@permission_required("Inicio.change_reserva", raise_exception=True)
 @require_POST
 def actualizar_estado_reserva(request, reserva_id):
 
-    if not request.user.is_staff:
-        return HttpResponseForbidden(
-            "No tienes permisos para realizar esta acción."
-        )
-
-    reserva = get_object_or_404(Reserva, id=reserva_id)
+    reserva = get_object_or_404(
+        Reserva,
+        id=reserva_id,
+    )
 
     nuevo_estado = request.POST.get("estado", "")
     estados_validos = dict(Reserva.ESTADOS)
@@ -266,7 +225,7 @@ def actualizar_estado_reserva(request, reserva_id):
     if nuevo_estado not in estados_validos:
         messages.error(
             request,
-            "El estado seleccionado no es válido."
+            "El estado seleccionado no es válido.",
         )
         return redirect("gestion_reservas")
 
@@ -275,7 +234,7 @@ def actualizar_estado_reserva(request, reserva_id):
 
     messages.success(
         request,
-        f"Se actualizó la reserva de {reserva.cliente}."
+        f"Se actualizó la reserva de {reserva.cliente}.",
     )
 
     return redirect("gestion_reservas")
@@ -286,14 +245,9 @@ def actualizar_estado_reserva(request, reserva_id):
 # ==========================================
 
 @login_required(login_url="iniciar_sesion")
+@permission_required("Inicio.view_perfilcliente", raise_exception=True)
 def gestion_clientes(request):
 
-    if not request.user.is_staff:
-        return HttpResponseForbidden(
-            "No tienes permisos para acceder a esta sección."
-        )
-
-    # Contar las reservas realizadas por cada cliente.
     reservas_por_cliente = (
         Reserva.objects.filter(
             correo__iexact=OuterRef("usuario__email")
@@ -304,7 +258,6 @@ def gestion_clientes(request):
         .values("total")[:1]
     )
 
-    # Consultar los perfiles de clientes.
     clientes = (
         PerfilCliente.objects
         .select_related("usuario")
@@ -312,32 +265,34 @@ def gestion_clientes(request):
             total_reservas=Coalesce(
                 Subquery(
                     reservas_por_cliente,
-                    output_field=IntegerField()
+                    output_field=IntegerField(),
                 ),
-                Value(0)
+                Value(0),
             )
         )
         .order_by("usuario__first_name")
     )
 
-    # Búsqueda.
     busqueda = request.GET.get("q", "").strip()
 
     if busqueda:
         clientes = clientes.filter(
-            Q(usuario__first_name__icontains=busqueda) |
-            Q(usuario__email__icontains=busqueda) |
-            Q(telefono__icontains=busqueda)
+            Q(usuario__first_name__icontains=busqueda)
+            | Q(usuario__email__icontains=busqueda)
+            | Q(telefono__icontains=busqueda)
         )
 
-    # Filtro por estado de cuenta.
     estado = request.GET.get("estado", "")
 
     if estado == "activo":
-        clientes = clientes.filter(usuario__is_active=True)
+        clientes = clientes.filter(
+            usuario__is_active=True
+        )
 
     elif estado == "inactivo":
-        clientes = clientes.filter(usuario__is_active=False)
+        clientes = clientes.filter(
+            usuario__is_active=False
+        )
 
     contexto = {
         "clientes": clientes,
@@ -349,35 +304,54 @@ def gestion_clientes(request):
     return render(
         request,
         "administracion/clientes.html",
-        contexto
+        contexto,
     )
+
 
 # ==========================================
 # GESTIÓN DE ABONOS Y PAGOS
 # ==========================================
 
 @login_required(login_url="iniciar_sesion")
+@permission_required(
+    (
+        "Inicio.view_reserva",
+        "Inicio.view_configuracionpago",
+    ),
+    raise_exception=True,
+)
 def gestion_abonos(request):
 
-    if not request.user.is_staff:
+    if (
+        request.method == "POST"
+        and not request.user.has_perm(
+            "Inicio.change_configuracionpago"
+        )
+    ):
         return HttpResponseForbidden(
-            "No tienes permisos para acceder a esta sección."
+            "No tienes permisos para modificar la configuración de pagos."
         )
 
-    # Obtener configuración existente
     configuracion_pago = ConfiguracionPago.objects.first()
 
-    # Guardar configuración mediante POST
     if request.method == "POST":
 
-        monto = request.POST.get("monto_abono", "").strip()
-        forma_pago = request.POST.get("forma_pago", "").strip()
-        instrucciones = request.POST.get("instrucciones", "").strip()
+        porcentaje = request.POST.get(
+            "porcentaje_abono", ""
+        ).strip()
+
+        forma_pago = request.POST.get(
+            "forma_pago", ""
+        ).strip()
+
+        instrucciones = request.POST.get(
+            "instrucciones", ""
+        ).strip()
 
         try:
-            monto_validado = int(monto)
+            porcentaje_validado = int(porcentaje)
 
-            if monto_validado < 0:
+            if not 1 <= porcentaje_validado <= 100:
                 raise ValueError
 
             if len(forma_pago) > 60:
@@ -386,13 +360,14 @@ def gestion_abonos(request):
         except (ValueError, TypeError):
             messages.error(
                 request,
-                "Ingresa un monto válido y una forma de pago de máximo 60 caracteres."
+                "Ingresa un porcentaje entre 1 y 100 y una forma de pago de máximo 60 caracteres.",
             )
+
         else:
             if configuracion_pago is None:
                 configuracion_pago = ConfiguracionPago()
 
-            configuracion_pago.monto_abono = monto_validado
+            configuracion_pago.porcentaje_abono = porcentaje_validado
             configuracion_pago.forma_pago = forma_pago
             configuracion_pago.instrucciones = instrucciones
 
@@ -400,26 +375,26 @@ def gestion_abonos(request):
 
             messages.success(
                 request,
-                "La configuración de pagos se actualizó correctamente."
+                "La configuración de pagos se actualizó correctamente.",
             )
 
             return redirect("gestion_abonos")
 
-    # Consultar reservas
-    reservas = Reserva.objects.all().order_by("-fecha", "-hora")
+    reservas = Reserva.objects.all().order_by(
+        "-fecha",
+        "-hora",
+    )
 
-    # Búsqueda
     busqueda = request.GET.get("q", "").strip()
 
     if busqueda:
         reservas = reservas.filter(
-            Q(cliente__icontains=busqueda) |
-            Q(correo__icontains=busqueda) |
-            Q(telefono__icontains=busqueda) |
-            Q(servicio__icontains=busqueda)
+            Q(cliente__icontains=busqueda)
+            | Q(correo__icontains=busqueda)
+            | Q(telefono__icontains=busqueda)
+            | Q(servicio__icontains=busqueda)
         )
 
-    # Filtro por estado
     estado = request.GET.get("estado", "")
     estados_validos = dict(Reserva.ESTADOS)
 
@@ -443,25 +418,22 @@ def gestion_abonos(request):
     return render(
         request,
         "administracion/abonos.html",
-        contexto
+        contexto,
     )
+
 
 # ==========================================
 # CENTRO DE NOTIFICACIONES
 # ==========================================
 
 @login_required(login_url="iniciar_sesion")
+@permission_required("Inicio.view_reserva", raise_exception=True)
 def gestion_notificaciones(request):
 
-    if not request.user.is_staff:
-        return HttpResponseForbidden(
-            "No tienes permisos para acceder a esta sección."
-        )
+    reservas = Reserva.objects.all().order_by(
+        "-fecha_creacion"
+    )
 
-    # Consultar reservas reales
-    reservas = Reserva.objects.all().order_by("-fecha_creacion")
-
-    # Filtro por estado
     estado = request.GET.get("estado", "").strip()
     estados_validos = dict(Reserva.ESTADOS)
 
@@ -470,15 +442,14 @@ def gestion_notificaciones(request):
     else:
         estado = ""
 
-    # Búsqueda
     busqueda = request.GET.get("q", "").strip()
 
     if busqueda:
         reservas = reservas.filter(
-            Q(cliente__icontains=busqueda) |
-            Q(correo__icontains=busqueda) |
-            Q(telefono__icontains=busqueda) |
-            Q(servicio__icontains=busqueda)
+            Q(cliente__icontains=busqueda)
+            | Q(correo__icontains=busqueda)
+            | Q(telefono__icontains=busqueda)
+            | Q(servicio__icontains=busqueda)
         )
 
     contexto = {
@@ -501,20 +472,17 @@ def gestion_notificaciones(request):
     return render(
         request,
         "administracion/notificaciones.html",
-        contexto
+        contexto,
     )
+
 
 # ==========================================
 # GESTIÓN DE SERVICIOS
 # ==========================================
 
 @login_required(login_url="iniciar_sesion")
+@permission_required("Inicio.view_servicio", raise_exception=True)
 def gestion_servicios(request):
-
-    if not request.user.is_staff:
-        return HttpResponseForbidden(
-            "No tienes permisos para acceder a esta sección."
-        )
 
     servicios = Servicio.objects.all()
 
@@ -535,7 +503,10 @@ def gestion_servicios(request):
     elif estado != "":
         estado = ""
 
-    servicios = servicios.order_by("orden", "nombre")
+    servicios = servicios.order_by(
+        "orden",
+        "nombre",
+    )
 
     contexto = {
         "servicios": servicios,
@@ -558,12 +529,8 @@ def gestion_servicios(request):
 
 
 @login_required(login_url="iniciar_sesion")
+@permission_required("Inicio.add_servicio", raise_exception=True)
 def crear_servicio(request):
-
-    if not request.user.is_staff:
-        return HttpResponseForbidden(
-            "No tienes permisos para realizar esta acción."
-        )
 
     form = ServicioForm(request.POST or None)
 
@@ -573,7 +540,7 @@ def crear_servicio(request):
 
         messages.success(
             request,
-            f"El servicio '{servicio.nombre}' se creó correctamente."
+            f"El servicio '{servicio.nombre}' se creó correctamente.",
         )
 
         return redirect("gestion_servicios")
@@ -590,12 +557,8 @@ def crear_servicio(request):
 
 
 @login_required(login_url="iniciar_sesion")
+@permission_required("Inicio.change_servicio", raise_exception=True)
 def editar_servicio(request, servicio_id):
-
-    if not request.user.is_staff:
-        return HttpResponseForbidden(
-            "No tienes permisos para realizar esta acción."
-        )
 
     servicio = get_object_or_404(
         Servicio,
@@ -613,7 +576,7 @@ def editar_servicio(request, servicio_id):
 
         messages.success(
             request,
-            f"El servicio '{servicio.nombre}' se actualizó correctamente."
+            f"El servicio '{servicio.nombre}' se actualizó correctamente.",
         )
 
         return redirect("gestion_servicios")
@@ -631,13 +594,9 @@ def editar_servicio(request, servicio_id):
 
 
 @login_required(login_url="iniciar_sesion")
+@permission_required("Inicio.change_servicio", raise_exception=True)
 @require_POST
 def cambiar_estado_servicio(request, servicio_id):
-
-    if not request.user.is_staff:
-        return HttpResponseForbidden(
-            "No tienes permisos para realizar esta acción."
-        )
 
     servicio = get_object_or_404(
         Servicio,
@@ -645,38 +604,56 @@ def cambiar_estado_servicio(request, servicio_id):
     )
 
     servicio.activo = not servicio.activo
-
     servicio.save(update_fields=["activo"])
 
     if servicio.activo:
         messages.success(
             request,
-            f"El servicio '{servicio.nombre}' está activo."
+            f"El servicio '{servicio.nombre}' está activo.",
         )
     else:
         messages.success(
             request,
-            f"El servicio '{servicio.nombre}' fue desactivado."
+            f"El servicio '{servicio.nombre}' fue desactivado.",
         )
 
     return redirect("gestion_servicios")
 
 
 # ==========================================
-# GESTIÓN DE HORARIOS DE ATENCIÓN
+# GESTIÓN DE HORARIOS DE ATENCIÓN Y BLOQUEOS
 # ==========================================
 
 @login_required(login_url="iniciar_sesion")
+@permission_required(
+    (
+        "Inicio.view_horarioatencion",
+        "Inicio.view_bloqueohorario",
+    ),
+    raise_exception=True,
+)
 def gestion_horarios(request):
 
-    if not request.user.is_staff:
-        return HttpResponseForbidden(
-            "No tienes permisos para acceder a esta sección."
+    bloqueo_en_edicion = None
+
+    # Crear o editar un bloqueo.
+    if request.method == "POST":
+
+        bloqueo_id = request.POST.get(
+            "bloqueo_id", ""
+        ).strip()
+
+        permiso_requerido = (
+            "Inicio.change_bloqueohorario"
+            if bloqueo_id
+            else "Inicio.add_bloqueohorario"
         )
 
-    bloqueo_en_edicion = None
-    if request.method == "POST":
-        bloqueo_id = request.POST.get("bloqueo_id", "").strip()
+        if not request.user.has_perm(permiso_requerido):
+            return HttpResponseForbidden(
+                "No tienes permisos para modificar los bloqueos."
+            )
+
         if bloqueo_id:
             bloqueo_en_edicion = get_object_or_404(
                 BloqueoHorario,
@@ -689,24 +666,78 @@ def gestion_horarios(request):
         )
 
         if form_bloqueo.is_valid():
+
             bloqueo = form_bloqueo.save()
+
             messages.success(
                 request,
                 f"Se guardó el bloqueo del {bloqueo.fecha:%d/%m/%Y}.",
             )
+
             return redirect("gestion_horarios")
+
     else:
-        bloqueo_id = request.GET.get("editar_bloqueo", "").strip()
+
+        bloqueo_id = request.GET.get(
+            "editar_bloqueo", ""
+        ).strip()
+
         if bloqueo_id:
+
+            if not request.user.has_perm(
+                "Inicio.change_bloqueohorario"
+            ):
+                return HttpResponseForbidden(
+                    "No tienes permisos para editar los bloqueos."
+                )
+
             bloqueo_en_edicion = get_object_or_404(
                 BloqueoHorario,
                 pk=bloqueo_id,
             )
-            form_bloqueo = BloqueoHorarioForm(instance=bloqueo_en_edicion)
+
+            form_bloqueo = BloqueoHorarioForm(
+                instance=bloqueo_en_edicion,
+            )
+
         else:
             form_bloqueo = BloqueoHorarioForm()
 
+    # Consultar los horarios semanales.
+    horarios = HorarioAtencion.objects.all().order_by(
+        "dia_semana",
+        "hora_apertura",
+    )
+
+    dia = request.GET.get("dia", "").strip()
+
+    if dia:
+        try:
+            dia_numero = int(dia)
+
+            if dia_numero not in dict(
+                HorarioAtencion.DIAS_SEMANA
+            ):
+                dia = ""
+            else:
+                horarios = horarios.filter(
+                    dia_semana=dia_numero
+                )
+
+        except (TypeError, ValueError):
+            dia = ""
+
     contexto = {
+        "horarios": horarios,
+        "dias_semana": HorarioAtencion.DIAS_SEMANA,
+        "dia_seleccionado": dia,
+        "total_horarios": HorarioAtencion.objects.count(),
+        "horarios_activos": HorarioAtencion.objects.filter(
+            activo=True
+        ).count(),
+        "horarios_inactivos": HorarioAtencion.objects.filter(
+            activo=False
+        ).count(),
         "bloqueos_agenda": BloqueoHorario.objects.all(),
         "form_bloqueo": form_bloqueo,
         "bloqueo_en_edicion": bloqueo_en_edicion,
@@ -719,38 +750,141 @@ def gestion_horarios(request):
     )
 
 
+# ==========================================
+# ELIMINAR BLOQUEO DE AGENDA
+# ==========================================
+
 @login_required(login_url="iniciar_sesion")
+@permission_required("Inicio.delete_bloqueohorario", raise_exception=True)
 @require_POST
 def eliminar_bloqueo_horario(request, bloqueo_id):
-    if not request.user.is_staff:
-        return HttpResponseForbidden(
-            "No tienes permisos para realizar esta acción."
-        )
 
-    bloqueo = get_object_or_404(BloqueoHorario, pk=bloqueo_id)
+    bloqueo = get_object_or_404(
+        BloqueoHorario,
+        pk=bloqueo_id,
+    )
+
     bloqueo.delete()
-    messages.success(request, "Se eliminó el bloqueo de la agenda.")
+
+    messages.success(
+        request,
+        "Se eliminó el bloqueo de la agenda.",
+    )
+
     return redirect("gestion_horarios")
 
 
+# ==========================================
+# GUARDAR CONFIGURACION SEMANAL
+# ==========================================
+
+def _guardar_horarios_semanales(form):
+
+    dias_guardados = []
+
+    with transaction.atomic():
+
+        for numero_dia, nombre_dia in HorarioAtencion.DIAS_SEMANA:
+
+            horarios_dia = HorarioAtencion.objects.filter(
+                dia_semana=numero_dia
+            ).order_by("pk")
+
+            # COMPROBAR SI EL DIA ESTA SELECCIONADO
+
+            if form.cleaned_data.get(f"dia_{numero_dia}"):
+
+                # Buscar un horario activo.
+                horario = (
+                    horarios_dia.filter(activo=True).first()
+                    or horarios_dia.first()
+                )
+
+                # Crear si no existe.
+                if horario is None:
+
+                    horario = HorarioAtencion(
+                        dia_semana=numero_dia
+                    )
+
+                # GUARDAR CONFIGURACION
+
+                horario.hora_apertura = form.cleaned_data[
+                    f"apertura_{numero_dia}"
+                ]
+
+                horario.hora_cierre = form.cleaned_data[
+                    f"cierre_{numero_dia}"
+                ]
+
+                horario.intervalo_minutos = int(
+                    form.cleaned_data[
+                        f"intervalo_{numero_dia}"
+                    ]
+                )
+
+                horario.activo = True
+
+                horario.save()
+
+                # Desactivar horarios antiguos del mismo día.
+                horarios_dia.exclude(
+                    pk=horario.pk
+                ).update(activo=False)
+
+                dias_guardados.append(
+                    str(nombre_dia)
+                )
+
+            else:
+
+                # DIA NO SELECCIONADO:
+                # DESACTIVAR TODOS SUS HORARIOS.
+
+                horarios_dia.update(
+                    activo=False
+                )
+
+    return dias_guardados
+
+
+# ==========================================
+# CREAR HORARIOS DE ATENCION
+# ==========================================
+
 @login_required(login_url="iniciar_sesion")
+@permission_required(
+    "Inicio.add_horarioatencion",
+    raise_exception=True
+)
 def crear_horario(request):
 
-    if not request.user.is_staff:
-        return HttpResponseForbidden(
-            "No tienes permisos para realizar esta acción."
-        )
-
-    form = HorarioAtencionForm(request.POST or None)
+    form = HorarioAtencionForm(
+        request.POST or None
+    )
 
     if request.method == "POST" and form.is_valid():
 
-        horario = form.save()
-
-        messages.success(
-            request,
-            f"Se creó el horario de {horario.get_dia_semana_display()}."
+        dias_guardados = _guardar_horarios_semanales(
+            form
         )
+
+        if dias_guardados:
+
+            messages.success(
+                request,
+                "Se actualizaron los horarios de atención para: "
+                + ", ".join(dias_guardados)
+                + "."
+            )
+
+        else:
+
+            messages.warning(
+                request,
+                "No hay días de atención habilitados. "
+                "No se podrán realizar reservas."
+            )
 
         return redirect("gestion_horarios")
 
@@ -759,19 +893,76 @@ def crear_horario(request):
         "administracion/horario_form.html",
         {
             "form": form,
-            "titulo": "Agregar horario",
-            "texto_boton": "Guardar horario",
+            "titulo": "Configurar días de atención",
+            "texto_boton": "Guardar horarios",
         },
     )
 
 
+# ==========================================
+# EDITAR HORARIOS DE ATENCION
+# ==========================================
+
 @login_required(login_url="iniciar_sesion")
+@permission_required(
+    "Inicio.change_horarioatencion",
+    raise_exception=True
+)
 def editar_horario(request, horario_id):
 
-    if not request.user.is_staff:
-        return HttpResponseForbidden(
-            "No tienes permisos para realizar esta acción."
+    # Mantener compatibilidad con la URL actual.
+    get_object_or_404(
+        HorarioAtencion,
+        pk=horario_id
+    )
+
+    form = HorarioAtencionForm(
+        request.POST or None
+    )
+
+    if request.method == "POST" and form.is_valid():
+
+        dias_guardados = _guardar_horarios_semanales(
+            form
         )
+
+        if dias_guardados:
+
+            messages.success(
+                request,
+                "Se actualizaron los horarios de atención para: "
+                + ", ".join(dias_guardados)
+                + "."
+            )
+
+        else:
+
+            messages.warning(
+                request,
+                "No hay días de atención habilitados. "
+                "No se podrán realizar reservas."
+            )
+
+        return redirect("gestion_horarios")
+
+    return render(
+        request,
+        "administracion/horario_form.html",
+        {
+            "form": form,
+            "titulo": "Editar horarios de atención",
+            "texto_boton": "Guardar cambios",
+        },
+    )
+
+
+# ==========================================
+# EDITAR HORARIO DE ATENCIÓN
+# ==========================================
+
+@login_required(login_url="iniciar_sesion")
+@permission_required("Inicio.change_horarioatencion", raise_exception=True)
+def editar_horario(request, horario_id):
 
     horario = get_object_or_404(
         HorarioAtencion,
@@ -789,7 +980,7 @@ def editar_horario(request, horario_id):
 
         messages.success(
             request,
-            "El horario se actualizó correctamente."
+            "El horario se actualizó correctamente.",
         )
 
         return redirect("gestion_horarios")
@@ -805,18 +996,15 @@ def editar_horario(request, horario_id):
         },
     )
 
+
 # ==========================================
 # ACTIVAR Y DESACTIVAR HORARIOS
 # ==========================================
 
 @login_required(login_url="iniciar_sesion")
+@permission_required("Inicio.change_horarioatencion", raise_exception=True)
 @require_POST
 def cambiar_estado_horario(request, horario_id):
-
-    if not request.user.is_staff:
-        return HttpResponseForbidden(
-            "No tienes permisos para realizar esta acción."
-        )
 
     horario = get_object_or_404(
         HorarioAtencion,
@@ -829,12 +1017,304 @@ def cambiar_estado_horario(request, horario_id):
     if horario.activo:
         messages.success(
             request,
-            "El bloque horario fue activado correctamente."
+            "El horario fue activado correctamente.",
         )
     else:
         messages.success(
             request,
-            "El bloque horario fue desactivado correctamente."
+            "El horario fue desactivado correctamente.",
         )
 
     return redirect("gestion_horarios")
+
+
+# ==========================================
+# GESTIÓN DE USUARIOS Y ROLES
+# ==========================================
+
+ROLES_RG_BEAUTY = (
+    "Dueña-administradora",
+    "Administradora",
+    "Asistente",
+    "Cliente",
+)
+
+
+def _es_duena_administradora(usuario, permiso):
+    """
+    Verifica que el usuario pertenezca al grupo Dueña-administradora
+    y tenga el permiso de Django correspondiente.
+    """
+    return (
+        usuario.is_authenticated
+        and usuario.groups.filter(
+            name="Dueña-administradora"
+        ).exists()
+        and usuario.has_perm(permiso)
+    )
+
+
+@login_required(login_url="iniciar_sesion")
+def gestion_usuarios(request):
+
+    if not _es_duena_administradora(
+        request.user,
+        "auth.view_user",
+    ):
+        return HttpResponseForbidden(
+            "No tienes permisos para gestionar usuarios."
+        )
+
+    busqueda = request.GET.get("q", "").strip()
+
+    queryset = User.objects.prefetch_related(
+        "groups"
+    ).order_by(
+        "-date_joined",
+        "username",
+    )
+
+    if busqueda:
+        queryset = queryset.filter(
+            Q(username__icontains=busqueda)
+            | Q(first_name__icontains=busqueda)
+            | Q(last_name__icontains=busqueda)
+            | Q(email__icontains=busqueda)
+        ).distinct()
+
+    usuarios = []
+
+    for cuenta in queryset:
+
+        roles_usuario = [
+            grupo.name
+            for grupo in cuenta.groups.all()
+            if grupo.name in ROLES_RG_BEAUTY
+        ]
+
+        rol_actual = (
+            roles_usuario[0]
+            if len(roles_usuario) == 1
+            else ""
+        )
+
+        if len(roles_usuario) > 1:
+            etiqueta_rol = (
+                "Roles múltiples: " + ", ".join(roles_usuario)
+            )
+        elif len(roles_usuario) == 1:
+            etiqueta_rol = roles_usuario[0]
+        else:
+            etiqueta_rol = "Sin rol asignado"
+
+        usuarios.append({
+            "usuario": cuenta,
+            "rol_actual": rol_actual,
+            "rol_etiqueta": etiqueta_rol,
+            "puede_modificar": (
+                cuenta.pk != request.user.pk
+                and not cuenta.is_superuser
+            ),
+        })
+
+    contexto = {
+        "usuarios": usuarios,
+        "roles": ROLES_RG_BEAUTY,
+        "busqueda": busqueda,
+    }
+
+    return render(
+        request,
+        "administracion/usuarios.html",
+        contexto,
+    )
+
+
+@login_required(login_url="iniciar_sesion")
+@require_POST
+def actualizar_rol_usuario(request, usuario_id):
+
+    if not _es_duena_administradora(
+        request.user,
+        "auth.change_user",
+    ):
+        return HttpResponseForbidden(
+            "No tienes permisos para modificar roles."
+        )
+
+    rol_nuevo = request.POST.get("rol", "").strip()
+
+    if rol_nuevo not in ROLES_RG_BEAUTY:
+        messages.error(
+            request,
+            "El rol seleccionado no es válido.",
+        )
+        return redirect("gestion_usuarios")
+
+    with transaction.atomic():
+
+        cuenta = get_object_or_404(
+            User.objects.select_for_update(),
+            pk=usuario_id,
+        )
+
+        if cuenta.pk == request.user.pk:
+            messages.error(
+                request,
+                "No puedes modificar tu propio rol.",
+            )
+            return redirect("gestion_usuarios")
+
+        if cuenta.is_superuser:
+            messages.error(
+                request,
+                "No puedes modificar una cuenta superusuario desde este módulo.",
+            )
+            return redirect("gestion_usuarios")
+
+        roles_actuales = list(
+            cuenta.groups.filter(
+                name__in=ROLES_RG_BEAUTY
+            ).values_list(
+                "name",
+                flat=True,
+            )
+        )
+
+        if (
+            "Dueña-administradora" in roles_actuales
+            and rol_nuevo != "Dueña-administradora"
+            and cuenta.is_active
+        ):
+
+            propietarios_activos = User.objects.filter(
+                is_active=True,
+                groups__name="Dueña-administradora",
+            ).distinct().count()
+
+            if propietarios_activos <= 1:
+                messages.error(
+                    request,
+                    "No puedes quitar el rol al último propietario activo.",
+                )
+                return redirect("gestion_usuarios")
+
+        grupo_nuevo, _ = Group.objects.get_or_create(
+            name=rol_nuevo
+        )
+
+        grupos_adicionales = list(
+            cuenta.groups.exclude(
+                name__in=ROLES_RG_BEAUTY
+            )
+        )
+
+        cuenta.groups.set(
+            grupos_adicionales + [grupo_nuevo]
+        )
+
+    messages.success(
+        request,
+        f"El rol de {cuenta.username} se actualizó correctamente.",
+    )
+
+    return redirect("gestion_usuarios")
+
+
+@login_required(login_url="iniciar_sesion")
+@require_POST
+def cambiar_estado_usuario(request, usuario_id):
+
+    if not _es_duena_administradora(
+        request.user,
+        "auth.change_user",
+    ):
+        return HttpResponseForbidden(
+            "No tienes permisos para modificar cuentas."
+        )
+
+    nuevo_estado = request.POST.get(
+        "estado", ""
+    ).strip()
+
+    if nuevo_estado not in ("activar", "desactivar"):
+        messages.error(
+            request,
+            "La acción solicitada no es válida.",
+        )
+        return redirect("gestion_usuarios")
+
+    with transaction.atomic():
+
+        cuenta = get_object_or_404(
+            User.objects.select_for_update(),
+            pk=usuario_id,
+        )
+
+        if cuenta.pk == request.user.pk:
+            messages.error(
+                request,
+                "No puedes desactivar tu propia cuenta.",
+            )
+            return redirect("gestion_usuarios")
+
+        if cuenta.is_superuser:
+            messages.error(
+                request,
+                "No puedes modificar una cuenta superusuario desde este módulo.",
+            )
+            return redirect("gestion_usuarios")
+
+        if nuevo_estado == "desactivar":
+
+            if not cuenta.is_active:
+                messages.info(
+                    request,
+                    "La cuenta ya se encuentra desactivada.",
+                )
+                return redirect("gestion_usuarios")
+
+            es_propietaria = cuenta.groups.filter(
+                name="Dueña-administradora"
+            ).exists()
+
+            if es_propietaria:
+
+                propietarios_activos = User.objects.filter(
+                    is_active=True,
+                    groups__name="Dueña-administradora",
+                ).distinct().count()
+
+                if propietarios_activos <= 1:
+                    messages.error(
+                        request,
+                        "No puedes desactivar a la última propietaria activa.",
+                    )
+                    return redirect("gestion_usuarios")
+
+            cuenta.is_active = False
+            cuenta.save(update_fields=["is_active"])
+
+            messages.success(
+                request,
+                f"La cuenta de {cuenta.username} fue desactivada.",
+            )
+
+        else:
+
+            if cuenta.is_active:
+                messages.info(
+                    request,
+                    "La cuenta ya se encuentra activa.",
+                )
+                return redirect("gestion_usuarios")
+
+            cuenta.is_active = True
+            cuenta.save(update_fields=["is_active"])
+
+            messages.success(
+                request,
+                f"La cuenta de {cuenta.username} fue activada.",
+            )
+
+    return redirect("gestion_usuarios")

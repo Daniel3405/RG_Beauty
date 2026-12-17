@@ -1,0 +1,465 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>RG Beauty | Gestión de usuarios</title>
+
+    <link rel="stylesheet" href="{% static 'inicio/css/administracion.css' %}">
+
+    <style>
+        .users-content {
+            padding: 30px;
+        }
+
+        .users-header {
+            margin-bottom: 25px;
+        }
+
+        .users-header h2 {
+            margin-bottom: 8px;
+        }
+
+        .users-search {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .users-search input {
+            flex: 1;
+            min-width: 200px;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+
+        .users-search button,
+        .users-table button {
+            padding: 9px 14px;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+        }
+
+        .users-search button,
+        .save-role {
+            background: #292929;
+            color: white;
+        }
+
+        .users-table-wrap {
+            overflow-x: auto;
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #eee;
+        }
+
+        .users-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        .users-table th,
+        .users-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .users-table th {
+            background: #f8f6f5;
+        }
+
+        .users-table select {
+            padding: 9px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            max-width: 210px;
+        }
+
+        .role-form,
+        .status-form {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .status-active {
+            color: #16834b;
+            font-weight: bold;
+        }
+
+        .status-inactive {
+            color: #bd3737;
+            font-weight: bold;
+        }
+
+        .activate-button {
+            background: #e5f5eb;
+            color: #16834b;
+        }
+
+        .deactivate-button {
+            background: #fbe8e8;
+            color: #bd3737;
+        }
+
+        .message {
+            padding: 12px 15px;
+            margin-bottom: 12px;
+            border-radius: 8px;
+            background: #f3f3f3;
+        }
+
+        .message.success {
+            background: #e5f5eb;
+            color: #166b3f;
+        }
+
+        .message.error {
+            background: #fbe8e8;
+            color: #a52b2b;
+        }
+
+        .message.warning {
+            background: #fff3d9;
+            color: #8a5a00;
+        }
+
+        .protected-account {
+            color: #777;
+            font-size: 12px;
+        }
+
+        .empty-users {
+            text-align: center;
+            padding: 30px;
+        }
+
+        @media (max-width: 700px) {
+            .users-content {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="admin-layout">
+
+    <aside class="admin-sidebar">
+
+        <div class="sidebar-logo">
+            <div class="logo-circle">RG</div>
+        </div>
+
+        <div class="sidebar-business">
+            <div class="sidebar-business-icon">RG</div>
+
+            <div>
+                <strong>RG Beauty Spa</strong>
+                <small>Administración</small>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+
+            <a href="{% url 'panel_administracion' %}" class="sidebar-link">
+                Resumen
+            </a>
+
+            <a href="{% url 'gestion_reservas' %}" class="sidebar-link">
+                Agenda
+            </a>
+
+            <a href="{% url 'gestion_clientes' %}" class="sidebar-link">
+                Clientes
+            </a>
+
+            <a href="{% url 'gestion_abonos' %}" class="sidebar-link">
+                Abonos
+            </a>
+
+            <a href="{% url 'gestion_notificaciones' %}" class="sidebar-link">
+                Notificaciones
+            </a>
+
+            <a href="{% url 'gestion_servicios' %}" class="sidebar-link">
+                Servicios y horarios
+            </a>
+
+            {% if perms.auth.view_user %}
+            <a href="{% url 'gestion_usuarios' %}" class="sidebar-link active">
+                Gestión de usuarios
+            </a>
+            {% endif %}
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <div class="sidebar-profile">
+                <div class="profile-circle">RG</div>
+
+                <div>
+                    <strong>{{ user.first_name|default:user.username }}</strong>
+                    <small>Dueña-administradora</small>
+                </div>
+            </div>
+
+            <form method="POST" action="{% url 'cerrar_sesion' %}">
+                {% csrf_token %}
+
+                <div class="sidebar-logout">
+                    <span>↪</span>
+                    <button type="submit">Cerrar sesión</button>
+                </div>
+            </form>
+
+        </div>
+
+    </aside>
+
+    <section class="admin-main">
+
+        <header class="admin-topbar">
+
+            <div class="topbar-title">
+                <small>Panel administrativo</small>
+                <h1>Gestión de usuarios</h1>
+            </div>
+
+            <div class="topbar-actions">
+                <span class="demo-label">RG BEAUTY SPA</span>
+            </div>
+
+        </header>
+
+        <main class="users-content">
+
+            <div class="users-header">
+                <h2>Administración de cuentas</h2>
+
+                <p>
+                    Consulta las cuentas registradas, asigna sus roles
+                    y controla su estado de acceso al sistema.
+                </p>
+            </div>
+
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="message {{ message.tags }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            <form method="GET" class="users-search">
+
+                <input
+                    type="text"
+                    name="q"
+                    value="{{ busqueda }}"
+                    placeholder="Buscar por nombre, usuario o correo..."
+                >
+
+                <button type="submit">Buscar</button>
+
+                {% if busqueda %}
+                    <a href="{% url 'gestion_usuarios' %}">
+                        Limpiar búsqueda
+                    </a>
+                {% endif %}
+
+            </form>
+
+            <div class="users-table-wrap">
+
+                <table class="users-table">
+
+                    <thead>
+                        <tr>
+                            <th>Usuario</th>
+                            <th>Correo electrónico</th>
+                            <th>Rol actual</th>
+                            <th>Estado</th>
+                            <th>Modificar rol</th>
+                            <th>Cuenta</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in usuarios %}
+
+                            <tr>
+
+                                <td>
+                                    <strong>
+                                        {{ item.usuario.get_full_name|default:item.usuario.username }}
+                                    </strong>
+
+                                    <br>
+
+                                    <small>
+                                        @{{ item.usuario.username }}
+                                    </small>
+                                </td>
+
+                                <td>
+                                    {{ item.usuario.email|default:"Sin correo" }}
+                                </td>
+
+                                <td>
+                                    {{ item.rol_etiqueta }}
+                                </td>
+
+                                <td>
+                                    {% if item.usuario.is_active %}
+                                        <span class="status-active">Activa</span>
+                                    {% else %}
+                                        <span class="status-inactive">Desactivada</span>
+                                    {% endif %}
+                                </td>
+
+                                <td>
+
+                                    {% if item.puede_modificar %}
+
+                                        <form
+                                            method="POST"
+                                            action="{% url 'actualizar_rol_usuario' item.usuario.id %}"
+                                            class="role-form"
+                                        >
+                                            {% csrf_token %}
+
+                                            <select name="rol" required>
+
+                                                <option value="" disabled
+                                                    {% if not item.rol_actual %}selected{% endif %}>
+                                                    Seleccionar rol
+                                                </option>
+
+                                                {% for rol in roles %}
+
+                                                    <option
+                                                        value="{{ rol }}"
+                                                        {% if item.rol_actual == rol %}selected{% endif %}
+                                                    >
+                                                        {{ rol }}
+                                                    </option>
+
+                                                {% endfor %}
+
+                                            </select>
+
+                                            <button type="submit" class="save-role">
+                                                Guardar
+                                            </button>
+
+                                        </form>
+
+                                    {% else %}
+
+                                        <span class="protected-account">
+                                            {% if item.usuario.id == user.id %}
+                                                Cuenta actual protegida
+                                            {% else %}
+                                                Cuenta superusuario protegida
+                                            {% endif %}
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td>
+
+                                    {% if item.puede_modificar %}
+
+                                        <form
+                                            method="POST"
+                                            action="{% url 'cambiar_estado_usuario' item.usuario.id %}"
+                                            class="status-form"
+                                        >
+                                            {% csrf_token %}
+
+                                            {% if item.usuario.is_active %}
+
+                                                <input
+                                                    type="hidden"
+                                                    name="estado"
+                                                    value="desactivar"
+                                                >
+
+                                                <button
+                                                    type="submit"
+                                                    class="deactivate-button"
+                                                >
+                                                    Desactivar
+                                                </button>
+
+                                            {% else %}
+
+                                                <input
+                                                    type="hidden"
+                                                    name="estado"
+                                                    value="activar"
+                                                >
+
+                                                <button
+                                                    type="submit"
+                                                    class="activate-button"
+                                                >
+                                                    Activar
+                                                </button>
+
+                                            {% endif %}
+
+                                        </form>
+
+                                    {% else %}
+
+                                        <span class="protected-account">
+                                            No disponible
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                        {% empty %}
+
+                            <tr>
+                                <td colspan="6" class="empty-users">
+                                    No se encontraron usuarios registrados.
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </main>
+
+    </section>
+
+</div>
+
+</body>
+</html>

@@ -1,4 +1,3 @@
-
 {% load static %}
 
 <!DOCTYPE html>
@@ -12,7 +11,97 @@
 
     <link rel="stylesheet"
           href="{% static 'inicio/css/administracion.css' %}">
+
     <script src="{% static 'inicio/js/validacionInline.js' %}" defer></script>
+
+    <style>
+        .horarios-semana-grid {
+            display: grid;
+            grid-template-columns: repeat(
+                auto-fit,
+                minmax(260px, 1fr)
+            );
+            gap: 16px;
+        }
+
+        .horario-dia-card {
+            min-width: 0;
+            padding: 18px;
+            border: 1px solid #e8e2e5;
+            border-radius: 14px;
+            background: #fff;
+        }
+
+        .horario-dia-card.is-disabled {
+            background: #faf8f9;
+        }
+
+        .horario-dia-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+            font-weight: 700;
+        }
+
+        .horario-dia-header input {
+            width: 18px;
+            height: 18px;
+            margin: 0;
+            accent-color: #a85d7d;
+        }
+
+        .horario-dia-fields {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .horario-dia-fields .servicio-form-field {
+            min-width: 0;
+        }
+
+        .horario-dia-fields .intervalo-field {
+            grid-column: 1 / -1;
+        }
+
+        .horario-dia-card.is-disabled .horario-dia-fields {
+            opacity: .45;
+        }
+
+        .horarios-semana-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 4px 0 18px;
+        }
+
+        .horarios-semana-actions button {
+            border: 1px solid #ded4da;
+            border-radius: 8px;
+            padding: 8px 12px;
+            background: #fff;
+            cursor: pointer;
+            font: inherit;
+        }
+
+        .horario-ayuda {
+            margin: 0 0 18px;
+            color: #777;
+            font-size: 14px;
+        }
+
+        @media (max-width: 520px) {
+            .horario-dia-fields {
+                grid-template-columns: 1fr;
+            }
+
+            .horario-dia-fields .intervalo-field {
+                grid-column: auto;
+            }
+        }
+    </style>
+
 </head>
 
 <body>
@@ -20,6 +109,7 @@
 <div class="admin-layout">
 
     <!-- MENU LATERAL -->
+
     <aside class="admin-sidebar">
 
         <div class="sidebar-logo">
@@ -27,42 +117,50 @@
         </div>
 
         <div class="sidebar-business">
+
             <div class="sidebar-business-icon">RG</div>
 
             <div>
                 <strong>RG Beauty Spa</strong>
                 <small>Administración</small>
             </div>
+
         </div>
 
         <nav class="sidebar-nav">
 
-            <a href="{% url 'panel_administracion' %}" class="sidebar-link">
+            <a href="{% url 'panel_administracion' %}"
+               class="sidebar-link">
                 <span class="sidebar-icon">▦</span>
                 Resumen
             </a>
 
-            <a href="{% url 'gestion_reservas' %}" class="sidebar-link">
+            <a href="{% url 'gestion_reservas' %}"
+               class="sidebar-link">
                 <span class="sidebar-icon">▦</span>
                 Agenda
             </a>
 
-            <a href="{% url 'gestion_clientes' %}" class="sidebar-link">
+            <a href="{% url 'gestion_clientes' %}"
+               class="sidebar-link">
                 <span class="sidebar-icon">♧</span>
                 Clientes
             </a>
 
-            <a href="{% url 'gestion_abonos' %}" class="sidebar-link">
+            <a href="{% url 'gestion_abonos' %}"
+               class="sidebar-link">
                 <span class="sidebar-icon">▤</span>
                 Abonos
             </a>
 
-            <a href="{% url 'gestion_notificaciones' %}" class="sidebar-link">
+            <a href="{% url 'gestion_notificaciones' %}"
+               class="sidebar-link">
                 <span class="sidebar-icon">♧</span>
                 Notificaciones
             </a>
 
-            <a href="{% url 'gestion_servicios' %}" class="sidebar-link active">
+            <a href="{% url 'gestion_servicios' %}"
+               class="sidebar-link active">
                 <span class="sidebar-icon">⚙</span>
                 Servicios y horarios
             </a>
@@ -72,29 +170,35 @@
         <div class="sidebar-bottom">
 
             <div class="sidebar-profile">
+
                 <div class="profile-circle">RG</div>
 
                 <div>
-                    <strong>{{ user.first_name|default:user.username }}</strong>
+                    <strong>
+                        {{ user.first_name|default:user.username }}
+                    </strong>
                     <small>Administradora</small>
                 </div>
+
             </div>
 
             <form method="POST" action="{% url 'cerrar_sesion' %}">
+
                 {% csrf_token %}
 
                 <div class="sidebar-logout">
                     <span>↪</span>
                     <button type="submit">Cerrar sesión</button>
                 </div>
+
             </form>
 
         </div>
 
     </aside>
 
-
     <!-- CONTENIDO PRINCIPAL -->
+
     <section class="admin-main">
 
         <header class="admin-topbar">
@@ -111,7 +215,6 @@
 
         </header>
 
-
         <main class="admin-content">
 
             <section class="admin-welcome">
@@ -120,92 +223,191 @@
                     <h2>{{ titulo }}</h2>
 
                     <p>
-                        Configura el día y las horas de atención
-                        del establecimiento.
+                        Selecciona los días de atención y configura
+                        el horario de cada uno.
                     </p>
                 </div>
 
             </section>
 
+            <!-- NAVEGACION -->
 
-            <!-- NAVEGACION INTERNA -->
             <div class="horarios-tabs">
 
                 <a href="{% url 'gestion_servicios' %}">
                     Servicios
                 </a>
 
-                <a href="{% url 'gestion_horarios' %}" class="active">
+                <a href="{% url 'gestion_horarios' %}"
+                   class="active">
                     Horarios de atención
                 </a>
 
             </div>
 
-
             <!-- FORMULARIO -->
+
             <section class="admin-card servicio-form-card">
 
                 <div class="admin-card-header">
+
                     <div>
-                        <h3>Información del horario</h3>
+                        <h3>Configuración semanal</h3>
 
                         <p>
-                            Completa los datos del bloque de atención.
+                            Activa cada día y define sus horas de apertura,
+                            cierre e intervalo.
                         </p>
                     </div>
-                </div>
 
+                </div>
 
                 <div class="admin-card-body">
 
-                    <form method="POST" class="servicio-form" data-inline-validation>
+                    <form method="POST"
+                          class="servicio-form"
+                          data-inline-validation>
 
                         {% csrf_token %}
 
                         {% if form.non_field_errors %}
+
                             <div class="servicio-form-errors" role="alert">
                                 {{ form.non_field_errors }}
                             </div>
+
                         {% endif %}
 
+                        <p class="horario-ayuda">
 
-                        <div class="servicio-form-grid">
+                            Los días que queden desmarcados no mostrarán
+                            fechas disponibles en el calendario y no
+                            aceptarán reservas.
 
-                            {% for field in form %}
+                        </p>
 
-                                <div class="servicio-form-field{% if field.errors %} has-error{% endif %}">
+                        <!-- BOTONES DE SELECCION -->
 
-                                    {% if field.field.widget.input_type == "checkbox" %}
+                        <div class="horarios-semana-actions">
 
-                                        <label class="servicio-checkbox-label"
-                                               for="{{ field.id_for_label }}">
-                                            {{ field }}
-                                            {{ field.label }}
-                                        </label>
+                            <button type="button"
+                                    id="seleccionarTodosDias">
+                                Seleccionar todos
+                            </button>
 
-                                    {% else %}
+                            <button type="button"
+                                    id="limpiarDias">
+                                Desmarcar todos
+                            </button>
 
-                                        <label for="{{ field.id_for_label }}">
-                                            {{ field.label }}
-                                        </label>
+                        </div>
 
-                                        {{ field }}
+                        <!-- DIAS DE ATENCION -->
 
+                        <div class="horarios-semana-grid">
+
+                            {% for dia in form.dias_configuracion %}
+
+                                <section class="
+                                    horario-dia-card
+                                    {% if not dia.seleccionado.value %}
+                                        is-disabled
                                     {% endif %}
+                                ">
 
+                                    <div class="horario-dia-header">
 
-                                    {% for error in field.errors %}
-                                        <span class="servicio-field-error" role="alert">
+                                        {{ dia.seleccionado }}
+
+                                        <label for="{{ dia.seleccionado.id_for_label }}">
+                                            {{ dia.nombre }}
+                                        </label>
+
+                                    </div>
+
+                                    <div class="horario-dia-fields">
+
+                                        <!-- APERTURA -->
+
+                                        <div class="servicio-form-field">
+
+                                            <label for="{{ dia.apertura.id_for_label }}">
+                                                {{ dia.apertura.label }}
+                                            </label>
+
+                                            {{ dia.apertura }}
+
+                                            {% for error in dia.apertura.errors %}
+
+                                                <span class="servicio-field-error"
+                                                      role="alert">
+                                                    {{ error }}
+                                                </span>
+
+                                            {% endfor %}
+
+                                        </div>
+
+                                        <!-- CIERRE -->
+
+                                        <div class="servicio-form-field">
+
+                                            <label for="{{ dia.cierre.id_for_label }}">
+                                                {{ dia.cierre.label }}
+                                            </label>
+
+                                            {{ dia.cierre }}
+
+                                            {% for error in dia.cierre.errors %}
+
+                                                <span class="servicio-field-error"
+                                                      role="alert">
+                                                    {{ error }}
+                                                </span>
+
+                                            {% endfor %}
+
+                                        </div>
+
+                                        <!-- INTERVALO -->
+
+                                        <div class="servicio-form-field intervalo-field">
+
+                                            <label for="{{ dia.intervalo.id_for_label }}">
+                                                {{ dia.intervalo.label }}
+                                            </label>
+
+                                            {{ dia.intervalo }}
+
+                                            {% for error in dia.intervalo.errors %}
+
+                                                <span class="servicio-field-error"
+                                                      role="alert">
+                                                    {{ error }}
+                                                </span>
+
+                                            {% endfor %}
+
+                                        </div>
+
+                                    </div>
+
+                                    {% for error in dia.seleccionado.errors %}
+
+                                        <span class="servicio-field-error"
+                                              role="alert">
                                             {{ error }}
                                         </span>
+
                                     {% endfor %}
 
-                                </div>
+                                </section>
 
                             {% endfor %}
 
                         </div>
 
+                        <!-- ACCIONES -->
 
                         <div class="servicio-form-actions">
 
@@ -232,6 +434,99 @@
     </section>
 
 </div>
+
+<!-- JAVASCRIPT -->
+
+<script>
+
+document.addEventListener("DOMContentLoaded", function () {
+
+    const tarjetas = Array.from(
+        document.querySelectorAll(".horario-dia-card")
+    );
+
+    function actualizarTarjeta(tarjeta) {
+
+        const checkbox = tarjeta.querySelector(
+            ".horario-dia-toggle"
+        );
+
+        const campos = tarjeta.querySelectorAll(
+            ".horario-dia-fields input, .horario-dia-fields select"
+        );
+
+        const habilitado = checkbox.checked;
+
+        tarjeta.classList.toggle(
+            "is-disabled",
+            !habilitado
+        );
+
+        campos.forEach(function (campo) {
+            campo.disabled = !habilitado;
+        });
+
+    }
+
+    // ACTIVAR Y DESACTIVAR DIAS
+
+    tarjetas.forEach(function (tarjeta) {
+
+        const checkbox = tarjeta.querySelector(
+            ".horario-dia-toggle"
+        );
+
+        checkbox.addEventListener("change", function () {
+            actualizarTarjeta(tarjeta);
+        });
+
+        actualizarTarjeta(tarjeta);
+
+    });
+
+    // SELECCIONAR TODOS
+
+    document.getElementById(
+        "seleccionarTodosDias"
+    ).addEventListener("click", function () {
+
+        tarjetas.forEach(function (tarjeta) {
+
+            const checkbox = tarjeta.querySelector(
+                ".horario-dia-toggle"
+            );
+
+            checkbox.checked = true;
+
+            actualizarTarjeta(tarjeta);
+
+        });
+
+    });
+
+    // DESMARCAR TODOS
+
+    document.getElementById(
+        "limpiarDias"
+    ).addEventListener("click", function () {
+
+        tarjetas.forEach(function (tarjeta) {
+
+            const checkbox = tarjeta.querySelector(
+                ".horario-dia-toggle"
+            );
+
+            checkbox.checked = false;
+
+            actualizarTarjeta(tarjeta);
+
+        });
+
+    });
+
+});
+
+</script>
 
 </body>
 </html>
